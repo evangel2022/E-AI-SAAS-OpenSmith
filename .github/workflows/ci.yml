@@ -232,7 +232,7 @@ jobs:
         run: actionlint -no-color -oneline .github/workflows/ci.yml
       - name: Upload CI static-validation evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: opensmith-OPENS-2026-014-ci-static
           path: reports/pre-push-audit/OPENS-2026-014/evidence/signature/ci/
@@ -262,7 +262,7 @@ jobs:
           python scripts/public-release/signing/verify_public_release.py --repo-root . --release-dir "$PUBLIC_RELEASE_DIR" --json-out "$PUBLIC_RELEASE_CI_EVIDENCE_DIR/public-release-verification.json"
       - name: Upload public release gate evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: opensmith-OPENS-2026-014-public-release-gate
           path: reports/pre-push-audit/OPENS-2026-014/evidence/signature/ci/
@@ -293,7 +293,7 @@ jobs:
         run: python scripts/release-ci/check_digest_drift.py --lock "$RELEASE_LOCK" --expected-lock-sha256 "$RELEASE_LOCK_SHA256" --out "$CI_EVIDENCE_DIR/build-drift/digest-drift.json"
       - name: Upload digest-drift evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: opensmith-OPENS-2026-013-build-drift
           path: reports/release-closure/OPENS-2026-013/evidence/ci/build-drift/
@@ -329,7 +329,7 @@ jobs:
         run: python scripts/release-ci/verify_sbom_binding.py --lock "$RELEASE_LOCK" --expected-lock-sha256 "$RELEASE_LOCK_SHA256" --evidence-root "$RELEASE_EVIDENCE_DIR" --sbom-dir "$CI_EVIDENCE_DIR/supply-chain/sbom" --out "$CI_EVIDENCE_DIR/supply-chain/sbom-binding.json"
       - name: Upload supply-chain evidence (Trivy reports, SBOMs, binding)
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: opensmith-OPENS-2026-013-supply-chain
           path: reports/release-closure/OPENS-2026-013/evidence/ci/supply-chain/
@@ -370,7 +370,7 @@ jobs:
         run: python scripts/supply-chain/audit-gate.py
       - name: Upload dependency-audit evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: opensmith-OPENS-2026-013-dependency-audit
           path: reports/release-closure/OPENS-2026-013/evidence/ci/dependency-audit/
@@ -456,7 +456,7 @@ jobs:
         run: docker compose down -v --remove-orphans || true
       - name: Upload live E2E evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: opensmith-OPENS-2026-013-live-e2e
           path: |
