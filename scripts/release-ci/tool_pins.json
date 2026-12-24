@@ -1,0 +1,59 @@
+{
+  "schema": "opensmith-ci-tool-pins/1",
+  "verified_at": "2026-12-24T14:12:00Z",
+  "notes": "Pinned CI tool versions/checksums and the frozen release references the workflow must use. The workflow env must equal these values; validate_workflow.py checks it (a wrong digest/tool pin or stale lock path is rejected). OPENS-2026-014 P0-A: the release-gate job runs the clean-checkout PUBLIC verifier against release/v0.1.1 (pins below); the full-evidence lock/tar/SBOM gates remain for supply-chain/build-drift and manual audit.",
+  "release_lock": {
+    "path": "deploy/images.public-release.lock",
+    "sha256": "654f64a0205114493cded8319e33ff7794ad93c7d565c77bae4955bac9cb7485"
+  },
+  "release_key": {
+    "pem_sha256": "bfa7a2477cc3e25a9d95ead5774d827758e1db1a6d00ff15cdf2061fd7bbbae2",
+    "fingerprint": "SHA256:86:35:DD:BC:77:88:B6:E1:0B:06:9D:2F:C4:D2:39:2C:84:6D:F5:44:A5:17:A1:38:B9:D7:AC:CA:E8:09:BA:FA",
+    "verify_script": "scripts/public-release/signing/verify-release.sh",
+    "public_verifier": "scripts/public-release/signing/verify_public_release.py",
+    "public_wrapper": "scripts/public-release/signing/verify-public-release.sh",
+    "public_key_file": "deploy/release-keys/opensmith-release-v0.1.1.pub.pem"
+  },
+  "public_release": {
+    "dir": "release/v0.1.1",
+    "manifest_sha256": "bff275e84fc984a2efd3f906ff6c0fa6e5cabbd5013942c00943358a5b7731e6",
+    "sha256sums_sha256": "d5860b3ae5c4a80425005a5df35143b3e36482392af9dae751cb1dbc323edcf5",
+    "readme_sha256": "6668f5fe80f53e9d88e4c966f6810cc3900234c89c66df585fa382ad7f8d300a",
+    "public_key_pem_sha256": "bfa7a2477cc3e25a9d95ead5774d827758e1db1a6d00ff15cdf2061fd7bbbae2",
+    "public_key_fingerprint": "SHA256:86:35:DD:BC:77:88:B6:E1:0B:06:9D:2F:C4:D2:39:2C:84:6D:F5:44:A5:17:A1:38:B9:D7:AC:CA:E8:09:BA:FA",
+    "signing_config_sha256": "aba555091eb343cfd58968fd493ab34a6c8d1cb7d62ef05332c541d8cc149cfd",
+    "verifier": "scripts/public-release/signing/verify_public_release.py",
+    "wrapper": "scripts/public-release/signing/verify-public-release.sh",
+    "clean_checkout_test": "tests/pre-push-audit/signature/test_public_release.py",
+    "ci_evidence_dir": "reports/pre-push-audit/OPENS-2026-014/evidence/signature/ci",
+    "notices_file_count": 469,
+    "notices_tree_sha256": "c4bd97ccf304e80600dba69f23dd5012d0864067ba2f420e14784a22c7ead0dd",
+    "note": "FINAL public bundle re-signed 2026-12-24T22:58+08:00 after R1/R3 cleanup incl. victory-vendor note (notices 469, tree c4bd97cc…; manifest bff275e8…; README 6668f5fe…; SHA256SUMS d5860b3a…). Same release key; re-freeze/rotation requires updating this pin + workflow PUBLIC_RELEASE_MANIFEST_SHA256 together."
+  },
+  "tools": {
+    "cosign": {
+      "version": "3.1.7",
+      "sha256": "51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe",
+      "asset": "cosign-linux-amd64",
+      "url": "https://github.com/sigstore/cosign/releases/download/v3.1.7/cosign-linux-amd64",
+      "checksum_source": "https://github.com/sigstore/cosign/releases/download/v3.1.7/cosign_checksums.txt",
+      "installer": "scripts/release-ci/install_cosign.sh"
+    },
+    "trivy": {
+      "version": "0.77.0",
+      "sha256": "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6",
+      "asset": "trivy_0.77.0_Linux-64bit.tar.gz",
+      "url": "https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz",
+      "checksum_source": "https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_checksums.txt",
+      "installer": "scripts/release-ci/install_trivy.sh"
+    },
+    "actionlint": {
+      "version": "1.7.12",
+      "sha256": "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8",
+      "asset": "actionlint_1.7.12_linux_amd64.tar.gz",
+      "url": "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz",
+      "checksum_source": "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_checksums.txt",
+      "installer": "scripts/release-ci/install_actionlint.sh"
+    }
+  }
+}

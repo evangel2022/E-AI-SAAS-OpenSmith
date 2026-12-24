@@ -1,0 +1,525 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# ---------------------------------------------------------------------------
+# OPENS-2026-013 (B-10) — CI aligned to the FINAL frozen public-release images.
+#
+# Release objects are ONLY the three frozen `*-public` images:
+#   opensmith-api:0.1.1-public, opensmith-web:0.1.1-public, opensmith-postgres:0.1.1-public
+# bound by deploy/images.public-release.lock (sha256 pinned below) and the signed
+# release manifest/SBOMs under artifacts/public-release-hardening/signing/.
+# Old 0.1.1/non-public tags, old base images and old v0.1.1 SBOM outputs are
+# NOT release objects and are rejected by scripts/ci/validate_workflow.py.
+#
+# No publish, no registry authentication, no release/tag/push step, no repository
+# credentials or tokens; all actions are pinned to verified 40-char commit SHAs.
+# Remote execution is NOT_RUN until an authorized commit/push + evidence
+# provisioning; see reports/release-closure/OPENS-2026-013/CI_SUPPLY_CHAIN_AUDIT.md.
+#
+# OPENS-2026-014 P0-A: the `release-gate` job now runs on a CLEAN checkout using
+# ONLY public materials: release/v0.1.1 public bundle (manifest + offline cosign
+# signature + descriptors + SBOMs + source/notices file lists), the pinned
+# cosign v3.1.7 binary, the verifier's hard-coded key pin, and
+# scripts/public-release/signing/verify_public_release.py.  It needs NO
+# artifacts/, NO image tars, NO private key and NO old evidence precondition.
+# `supply-chain` (Trivy + SBOM) still requires the provisioned frozen tars
+# (fail-closed EVIDENCE-MISSING on a clean checkout); `build-drift` is unchanged.
+# See reports/pre-push-audit/OPENS-2026-014/evidence/signature/CI_PUBLIC_GATE_UPDATE.md.
+# ---------------------------------------------------------------------------
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "22"
+  # Frontend/TS SDK lockfiles record tarball URLs on registry.npmmirror.com; tell
+  # npm to fetch from the configured registry (npmjs.org) instead.
+  npm_config_replace_registry_host: always
+  # --- frozen release references (must equal scripts/release-ci/tool_pins.json) ---
+  RELEASE_LOCK: deploy/images.public-release.lock
+  RELEASE_LOCK_SHA256: "654f64a0205114493cded8319e33ff7794ad93c7d565c77bae4955bac9cb7485"
+  RELEASE_EVIDENCE_DIR: artifacts/public-release-hardening/signing
+  CI_EVIDENCE_DIR: reports/release-closure/OPENS-2026-013/evidence/ci
+  # --- OPENS-2026-014 P0-A: public clean-checkout release bundle (pinned; must equal tool_pins.json) ---
+  PUBLIC_RELEASE_DIR: release/v0.1.1
+  PUBLIC_RELEASE_MANIFEST_SHA256: "bff275e84fc984a2efd3f906ff6c0fa6e5cabbd5013942c00943358a5b7731e6"
+  PUBLIC_RELEASE_KEY_SHA256: "bfa7a2477cc3e25a9d95ead5774d827758e1db1a6d00ff15cdf2061fd7bbbae2"
+  PUBLIC_RELEASE_CI_EVIDENCE_DIR: reports/pre-push-audit/OPENS-2026-014/evidence/signature/ci
+  # --- pinned CI tools (verified official-release checksums; see tool_pins.json) ---
+  COSIGN_VERSION: "3.1.7"
+  COSIGN_SHA256: "51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe"
+  TRIVY_VERSION: "0.77.0"
+  TRIVY_SHA256: "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6"
+  ACTIONLINT_VERSION: "1.7.12"
+  ACTIONLINT_SHA256: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Unit / integration gates (no release-image build required)
+  # ---------------------------------------------------------------------------
+  backend:
+    name: Backend Tests (pytest + PostgreSQL 16)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        # Throwaway CI test database only — NOT a release object. Pinned to the
+        # same base digest used by deploy/postgres/Dockerfile (frozen base).
+        image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+        env:
+          POSTGRES_USER: opensmith
+          POSTGRES_PASSWORD: opensmith_test_password
+          POSTGRES_DB: opensmith_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U opensmith -d opensmith_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+      - name: Run tests against real PostgreSQL (incl. test_otlp.py, migrations 0001–0002)
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://opensmith:opensmith_test_password@127.0.0.1:5432/opensmith_test
+        run: pytest
+
+  otlp:
+    name: OTLP Tests (backend test_otlp.py; live OTel in compose-e2e)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        # Throwaway CI test database only — NOT a release object (pinned base digest).
+        image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+        env:
+          POSTGRES_USER: opensmith
+          POSTGRES_PASSWORD: opensmith_test_password
+          POSTGRES_DB: opensmith_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U opensmith -d opensmith_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+      - name: OTLP/HTTP protobuf + JSON + gzip + real OTel SDK mapping
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://opensmith:opensmith_test_password@127.0.0.1:5432/opensmith_test
+        run: pytest tests/test_otlp.py
+      # Live OTLP against the real Compose stack runs in the compose-e2e job below.
+
+  frontend:
+    name: Frontend Build (TypeScript typecheck + vitest + Vite build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run test:run
+      - run: npm run build
+
+  python-sdk:
+    name: SDK Tests — Python (install + pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdks/python
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: python -m pip install --upgrade pip
+      - run: pip install -e ".[dev]"
+      - run: pytest
+
+  typescript-sdk:
+    name: SDK Tests — TypeScript (typecheck + vitest + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdks/typescript
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: sdks/typescript/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  compose-config:
+    name: Compose config validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Validate Compose file with placeholder secrets
+        env:
+          OPENSMITH_SECRET_KEY: ci-only-not-a-real-secret-0123456789abcdef0123456789abcdef
+          POSTGRES_PASSWORD: ci-only-not-a-real-password
+        run: docker compose config --quiet
+
+  # ---------------------------------------------------------------------------
+  # CI self-validation: final-image alignment, SHA pins, release gates, negative tests
+  # ---------------------------------------------------------------------------
+  workflow-static:
+    name: CI workflow static validation (coverage, SHA pins, release gates + negative tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install pinned workflow-validator dependency
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyyaml==6.0.3
+      - name: Validate .github/workflows/ci.yml (final release image alignment, SHA pins, release gates)
+        run: python scripts/ci/validate_workflow.py
+      - name: "Self-test the workflow validator (negative mutations: stale tag/digest, unpinned action, missing gates)"
+        run: python scripts/ci/test_validate_workflow.py
+      - name: Release-CI gate unit + negative-mutation tests (drift, lock, SBOM binding, Trivy gate, evidence)
+        run: python -m unittest discover -s tests/release-closure/ci -p "test_*.py" -v
+      - name: Install pinned actionlint v1.7.12 (checksum-verified official release)
+        run: bash scripts/release-ci/install_actionlint.sh
+      - name: Run actionlint on .github/workflows/ci.yml
+        run: actionlint -no-color -oneline .github/workflows/ci.yml
+      - name: Upload CI static-validation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: opensmith-OPENS-2026-014-ci-static
+          path: reports/pre-push-audit/OPENS-2026-014/evidence/signature/ci/
+          if-no-files-found: warn
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  # Public release gate (OPENS-2026-014 P0-A): CLEAN CHECKOUT, PUBLIC MATERIALS ONLY.
+  # checkout -> setup-python -> pinned cosign 3.1.7 -> verify_public_release.py
+  # (public bundle release/v0.1.1 + hard-coded key pin; no artifacts, no tars,
+  # no private key, no old evidence precondition) -> upload evidence.
+  # ---------------------------------------------------------------------------
+  release-gate:
+    name: Public Release Gate (clean checkout; public bundle + pinned cosign + pinned key; no private materials)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install pinned cosign v3.1.7 (checksum-verified official release; verification only)
+        run: bash scripts/release-ci/install_cosign.sh
+      - name: Verify public release bundle from clean checkout (public bundle + pinned key; no artifacts, tars or private key)
+        run: |
+          mkdir -p "$PUBLIC_RELEASE_CI_EVIDENCE_DIR"
+          python scripts/public-release/signing/verify_public_release.py --repo-root . --release-dir "$PUBLIC_RELEASE_DIR" --json-out "$PUBLIC_RELEASE_CI_EVIDENCE_DIR/public-release-verification.json"
+      - name: Upload public release gate evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: opensmith-OPENS-2026-014-public-release-gate
+          path: reports/pre-push-audit/OPENS-2026-014/evidence/signature/ci/
+          if-no-files-found: warn
+          retention-days: 30
+
+  # ---------------------------------------------------------------------------
+  # Rebuild digest-drift gate: a fresh rebuild MUST equal the frozen lock (fail-closed)
+  # ---------------------------------------------------------------------------
+  build-drift:
+    name: Rebuild Digest Drift Gate (fresh *-public rebuild vs frozen lock; fail-closed DIGEST-DRIFT)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install pinned lock-parser dependency
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r scripts/release-ci/requirements.txt
+      - name: "Preflight: deterministic recipe hashes + base-image resolution vs frozen lock (BUILD-INPUT-DRIFT / BASE-DRIFT)"
+        run: python scripts/release-ci/check_build_inputs.py --lock "$RELEASE_LOCK" --expected-lock-sha256 "$RELEASE_LOCK_SHA256" --check-docker-bases --out "$CI_EVIDENCE_DIR/build-drift/build-inputs.json"
+      - name: Build final recipes with *-public tags (compose postgres/web/api base + deploy/api-flat flatten; fresh-runner guard)
+        run: python scripts/release-ci/build_final_images.py --lock "$RELEASE_LOCK" --expected-lock-sha256 "$RELEASE_LOCK_SHA256" --out "$CI_EVIDENCE_DIR/build-drift/build-log.json"
+      - name: "Fail-closed digest drift gate: rebuilt image IDs + tar SHA-256 must equal frozen lock (exit 42 = DIGEST-DRIFT)"
+        run: python scripts/release-ci/check_digest_drift.py --lock "$RELEASE_LOCK" --expected-lock-sha256 "$RELEASE_LOCK_SHA256" --out "$CI_EVIDENCE_DIR/build-drift/digest-drift.json"
+      - name: Upload digest-drift evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: opensmith-OPENS-2026-013-build-drift
+          path: reports/release-closure/OPENS-2026-013/evidence/ci/build-drift/
+          if-no-files-found: warn
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  # Supply chain: Trivy CRITICAL/HIGH gate + SBOM generation + SBOM<->image binding
+  # (operates on the exact frozen final image tars; fresh Trivy DB from network)
+  # ---------------------------------------------------------------------------
+  supply-chain:
+    name: Supply Chain — Final Image Trivy Gate (fail CRITICAL/HIGH) + SBOM Generation + Digest Binding
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install pinned lock-parser dependency
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r scripts/release-ci/requirements.txt
+      - name: Install pinned Trivy v0.77.0 (checksum-verified official release; fresh DB expected in CI)
+        run: bash scripts/release-ci/install_trivy.sh
+      - name: "Precondition: frozen signed release evidence present (fail-closed EVIDENCE-MISSING)"
+        run: python scripts/release-ci/check_frozen_evidence.py --evidence-root "$RELEASE_EVIDENCE_DIR" --out "$CI_EVIDENCE_DIR/supply-chain/frozen-evidence.json"
+      - name: "Trivy vulnerability gate on frozen final images: fail on ANY CRITICAL/HIGH (fresh DB, no ignore-unfixed, scan bound to frozen OCI digests)"
+        run: python scripts/release-ci/trivy_gate.py --lock "$RELEASE_LOCK" --expected-lock-sha256 "$RELEASE_LOCK_SHA256" --evidence-root "$RELEASE_EVIDENCE_DIR" --expected-trivy-version "$TRIVY_VERSION" --out-dir "$CI_EVIDENCE_DIR/supply-chain/trivy" --out "$CI_EVIDENCE_DIR/supply-chain/trivy-gate.json"
+      - name: Generate CycloneDX SBOMs for the frozen final images (pinned Trivy)
+        run: python scripts/release-ci/generate_sboms.py --lock "$RELEASE_LOCK" --expected-lock-sha256 "$RELEASE_LOCK_SHA256" --evidence-root "$RELEASE_EVIDENCE_DIR" --out-dir "$CI_EVIDENCE_DIR/supply-chain/sbom" --out "$CI_EVIDENCE_DIR/supply-chain/sbom-generation.json"
+      - name: Verify SBOM <-> frozen image digest binding (Trivy ImageID, RepoTag, tar hash, lock)
+        run: python scripts/release-ci/verify_sbom_binding.py --lock "$RELEASE_LOCK" --expected-lock-sha256 "$RELEASE_LOCK_SHA256" --evidence-root "$RELEASE_EVIDENCE_DIR" --sbom-dir "$CI_EVIDENCE_DIR/supply-chain/sbom" --out "$CI_EVIDENCE_DIR/supply-chain/sbom-binding.json"
+      - name: Upload supply-chain evidence (Trivy reports, SBOMs, binding)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: opensmith-OPENS-2026-013-supply-chain
+          path: reports/release-closure/OPENS-2026-013/evidence/ci/supply-chain/
+          if-no-files-found: warn
+          retention-days: 30
+
+  # ---------------------------------------------------------------------------
+  # Dependency audit (pip-audit / npm audit) — aligned: outputs go to the
+  # OPENS-2026-013 evidence dir, never to old v0.1.1 SBOM/supply-chain outputs.
+  # ---------------------------------------------------------------------------
+  dependency-audit:
+    name: Dependency Audit (pip-audit + npm audit gate; shipped dependencies)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      AUDIT_OUT: reports/release-closure/OPENS-2026-013/evidence/ci/dependency-audit
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install pinned audit tool versions (match local audit)
+        run: |
+          python -m pip install --upgrade pip
+          pip install pip-audit==2.10.1
+          npm install -g npm@11.20.0
+          npm --version && node --version
+      - name: Install Node dependencies for npm audit
+        run: |
+          (cd frontend && npm ci --no-audit --no-fund)
+          (cd sdks/typescript && npm ci --no-audit --no-fund)
+      - name: Run dependency audits (raw evidence -> OPENS-2026-013 evidence dir)
+        run: bash scripts/supply-chain/run-audits.sh
+      - name: Enforce shipped-dependency audit gate
+        run: python scripts/supply-chain/audit-gate.py
+      - name: Upload dependency-audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: opensmith-OPENS-2026-013-dependency-audit
+          path: reports/release-closure/OPENS-2026-013/evidence/ci/dependency-audit/
+          if-no-files-found: warn
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  # Live Compose stack: final-recipe build, bootstrap, smoke/security/SDK/OTLP/browser
+  # ---------------------------------------------------------------------------
+  compose-e2e:
+    name: Docker Build (final recipes) + Live E2E / Security Tests / OTLP / Browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      # CI-only throwaway credentials (the stack is bound to loopback and torn down).
+      OPENSMITH_ADMIN_EMAIL: ci-admin@opensmith.local
+      OPENSMITH_ADMIN_PASSWORD: Ci-OpenSmith-Admin-9f3!Qz7
+      OPENSMITH_ADMIN_NAME: OpenSmith CI Admin
+      OPENSMITH_ORGANIZATION_NAME: OpenSmith CI Org
+      OPENSMITH_WEB_URL: http://127.0.0.1:18080
+      OPENSMITH_API_URL: http://127.0.0.1:18000/api/v1
+      PW_CHANNEL: chromium
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install QA + release-ci dependencies (Python, SDKs, Playwright)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements-dev.txt
+          pip install -r scripts/release-ci/requirements.txt
+          pip install -e sdks/python
+          (cd sdks/typescript && npm ci --no-audit --no-fund && npm run build)
+          (cd tests/e2e && npm ci --no-audit --no-fund)
+      - name: Create CI-only .env (loopback 18080/18000/55433)
+        run: |
+          mkdir -p artifacts/qa artifacts/e2e
+          bash scripts/supply-chain/ci-env.sh
+      - name: Build final *-public recipes (compose postgres/web/api base + deploy/api-flat flatten) and start Compose stack
+        run: |
+          python scripts/release-ci/build_final_images.py --lock "$RELEASE_LOCK" --expected-lock-sha256 "$RELEASE_LOCK_SHA256"
+          docker compose up -d --no-build
+          docker compose ps
+          for i in $(seq 1 100); do
+            if curl -fsS http://127.0.0.1:18080/api/v1/ready >/dev/null 2>&1; then break; fi
+            sleep 3
+          done
+          curl -fsS http://127.0.0.1:18080/api/v1/ready
+          curl -fsS http://127.0.0.1:18080/api/v1/meta
+          docker compose ps
+      - name: Bootstrap admin + Acceptance project/key via public API
+        run: python scripts/supply-chain/ci-bootstrap.py
+      - name: Smoke / API contract checks
+        run: python tests/qa/smoke_contract.py
+      - name: Security verification (real stack, non-destructive)
+        run: python tests/qa/security.py
+      - name: Live security hardening (throttling, audit, redaction; non-destructive)
+        run: python tests/v011/security_hardening.py
+      - name: Live OTLP via real OpenTelemetry SDK
+        run: python tests/qa/e2e_otlp.py
+      - name: Real Python SDK + TypeScript SDK + example agent E2E
+        run: |
+          python tests/qa/e2e_python_sdk.py
+          python tests/qa/e2e_typescript_sdk.py
+          python tests/qa/e2e_example.py
+      - name: Seed UI fixtures (real HTTP ingestion via tests/qa/seed_ui.py)
+        run: python tests/qa/seed_ui.py
+      - name: Install Playwright Chromium
+        working-directory: tests/e2e
+        run: npx playwright install --with-deps chromium
+      - name: Browser acceptance (Chromium, real stack, no mocks)
+        working-directory: tests/e2e
+        run: npx playwright test specs/acceptance.spec.ts
+      - name: Collect compose logs on failure
+        if: failure()
+        run: docker compose logs --no-color api worker web postgres > artifacts/qa/ci-compose-logs.txt || true
+      - name: Tear down stack
+        if: always()
+        run: docker compose down -v --remove-orphans || true
+      - name: Upload live E2E evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: opensmith-OPENS-2026-013-live-e2e
+          path: |
+            artifacts/qa
+            artifacts/e2e
+            artifacts/v0.1.1/security
+          if-no-files-found: warn
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  # Linux basic deployment validation (native ubuntu runner; final recipes)
+  # ---------------------------------------------------------------------------
+  linux-basic:
+    name: Linux basic (bash syntax + final-recipe Compose health)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Shell syntax checks (incl. release-ci installers)
+        run: bash -n scripts/*.sh scripts/supply-chain/*.sh scripts/release-ci/*.sh
+      - name: Install pinned lock-parser dependency
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r scripts/release-ci/requirements.txt
+      - name: Prepare throwaway CI env (loopback 18080/18000/55433)
+        run: bash scripts/supply-chain/ci-env.sh
+      - name: Build final *-public recipes (compose postgres/web/api base + deploy/api-flat flatten)
+        run: python scripts/release-ci/build_final_images.py --lock "$RELEASE_LOCK" --expected-lock-sha256 "$RELEASE_LOCK_SHA256"
+      - name: Start Compose stack from the final recipes (--no-build) + health checks
+        run: |
+          docker compose up -d --no-build
+          for i in $(seq 1 80); do
+            if curl -fsS http://127.0.0.1:18080/api/v1/ready >/dev/null 2>&1; then break; fi
+            sleep 3
+          done
+          curl -fsS http://127.0.0.1:18080/api/v1/ready
+          curl -fsS http://127.0.0.1:18080/api/v1/meta
+          docker compose ps
+          docker compose exec -T api alembic current
+          docker compose exec -T postgres pg_isready -U opensmith -d opensmith
+      - name: Dump compose logs on failure
+        if: failure()
+        run: docker compose logs --no-color api worker web postgres > /tmp/linux-basic-logs.txt || true
+      - name: Tear down
+        if: always()
+        run: docker compose down -v --remove-orphans || true
+
+  # ---------------------------------------------------------------------------
+  # Notes / deliberately NOT in hosted CI:
+  #   * No publish, release, tag, push or registry authentication step exists here.
+  #   * release-gate is clean-checkout/public-only (OPENS-2026-014 P0-A): it
+  #     needs only release/v0.1.1, deploy/notices, deploy/release-keys and the
+  #     pinned cosign binary; no artifacts/tars/private key.
+  #   * supply-chain still needs the frozen signed tars provisioned on the runner
+  #     (artifacts/public-release-hardening/signing, git-ignored); a clean
+  #     checkout fails closed there with EVIDENCE-MISSING. build-drift unchanged.
+  #   * A fresh rebuild is not byte-reproducible today; build-drift is expected
+  #     to fail closed with DIGEST-DRIFT until an authorized re-freeze/re-sign
+  #     or reproducible builds exist. Do NOT weaken it to a warning.
+  #   * WSL2-only, backup/restore, TLS, local-model (Ollama) and load suites are
+  #     environment-specific and recorded under reports/v0.1.1/ and
+  #     reports/public-release-hardening/.
+  # ---------------------------------------------------------------------------

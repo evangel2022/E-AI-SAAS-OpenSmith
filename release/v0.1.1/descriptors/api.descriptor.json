@@ -1,0 +1,51 @@
+{
+  "image": {
+    "description": "OpenSmith API + Worker (same image; compose starts api and worker from this tag)",
+    "descriptor": "release/v0.1.1/descriptors/api.descriptor.json",
+    "docker_image_id": "sha256:8a82a212af4a64e4918df2b42687503e0801283e59fe92e1f42943250acf566f",
+    "docker_inspect_id_matches_tar": true,
+    "docker_repo_digests": [
+      "opensmith-api@sha256:8a82a212af4a64e4918df2b42687503e0801283e59fe92e1f42943250acf566f"
+    ],
+    "docker_save_manifest_sha256": "11c47526c54d1e89de0bd7b53c588388c9f2541e99a2e61d8402f9a17269337d",
+    "layer_count": 3,
+    "oci_config_created": "2026-12-24T13:12:00.726394376Z",
+    "oci_config_digest": "sha256:6dc1119892547a0d0bea1be7b2964ad2c195aa0f1f94f0f21377c7e59e078732",
+    "platform": "linux/amd64",
+    "repo_tags": [
+      "opensmith-api:0.1.1-public"
+    ],
+    "role": "api",
+    "sbom": {
+      "bytes": 105814,
+      "canonical_sha256": "f5d392bf85d2af99e3a4e6ebc20084c1a59315178506a57086ae424c538a9ba7",
+      "component_count": 64,
+      "dependency_count": 65,
+      "format": "CycloneDX",
+      "metadata_timestamp": "2026-12-24T13:13:33+00:00",
+      "path": "release/v0.1.1/sbom/container-api.cdx.json",
+      "root_component_name": "/images/opensmith-api-0.1.1-public.tar",
+      "serial_number": "urn:uuid:93cc1fb6-ffa2-4302-806e-6f8675fa41fc",
+      "sha256": "5deec46ef04355d9a36cf039b9dabeb6e79cdea80656eafcf2d866dec3f3fa8d",
+      "spec_version": "1.7",
+      "tool": "trivy",
+      "tool_version": "0.77.0",
+      "trivy_image_id": "sha256:6dc1119892547a0d0bea1be7b2964ad2c195aa0f1f94f0f21377c7e59e078732",
+      "trivy_reference": "opensmith-api:0.1.1-public",
+      "trivy_repo_tag": "opensmith-api:0.1.1-public"
+    },
+    "tag": "opensmith-api:0.1.1-public",
+    "tar": {
+      "bytes": 42513408,
+      "distribution": "separate release asset; not stored in Git (supply with --tars-dir to verify tar hash/config digest)",
+      "filename": "opensmith-api-0.1.1-public.tar",
+      "sha256": "9a7dfd3046b720aec7aac87f2bed41a8f71206df49acc11aa3eafd85012db9e7"
+    }
+  },
+  "product": "OpenSmith",
+  "release": "0.1.1",
+  "release_date": "2026-12-24",
+  "release_manifest_sha256": "bff275e84fc984a2efd3f906ff6c0fa6e5cabbd5013942c00943358a5b7731e6",
+  "role": "api",
+  "schema": "opensmith-image-descriptor/1"
+}

@@ -1,0 +1,109 @@
+# OpenSmith v0.1.1 — TLS termination template (nginx 1.29-alpine).
+#
+# Rendered by the official nginx image entrypoint: this file is mounted as
+# /etc/nginx/templates/default.conf.template and envsubst substitutes ONLY the
+# defined environment variables:
+#   OPENSMITH_TLS_HTTPS_PORT     public HTTPS port used in the HTTP->HTTPS redirect
+#                                and X-Forwarded-Port (e.g. 443, or 29443 for a local test)
+#   OPENSMITH_TLS_API_UPSTREAM   API upstream host:port (default api:8000)
+# nginx runtime variables ($host, $remote_addr, $request_uri, ...) are left untouched.
+#
+# Topology:
+#   client --HTTPS(443)--> tls nginx --/api/--> api:8000
+#                                   --/-----> web:80 (SPA + security headers)
+#   client --HTTP(80)---> 301 to https://$host:${OPENSMITH_TLS_HTTPS_PORT}$request_uri
+#
+# /api/ is proxied directly to the API container (not through the Web tier) so
+# the API receives the terminator's X-Real-IP / X-Forwarded-For /
+# X-Forwarded-Proto: https instead of the Web container's internal
+# `X-Forwarded-Proto: http` and Web-tier socket address. The Web tier's own
+# /api/ proxy remains in place for plain-HTTP local development.
+#
+# HSTS is emitted ONLY from the HTTPS server block below (never on plain HTTP
+# or on the redirect). The API additionally emits HSTS when
+# OPENSMITH_COOKIE_SECURE=true, which this override sets.
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+    server_tokens off;
+
+    # No HSTS here: plain HTTP must not be pinned. Everything is redirected.
+    return 301 https://$host:${OPENSMITH_TLS_HTTPS_PORT}$request_uri;
+}
+
+server {
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+    http2 on;
+    server_name _;
+    server_tokens off;
+
+    ssl_certificate /etc/nginx/tls/fullchain.pem;
+    ssl_certificate_key /etc/nginx/tls/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:OPENSMITH_TLS:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    # HSTS: HTTPS responses only. max-age 1 year + includeSubDomains; no preload.
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    client_max_body_size 5m;
+    client_body_timeout 60s;
+
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $opensmith_api http://${OPENSMITH_TLS_API_UPSTREAM};
+    set $opensmith_web http://web:80;
+
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Forwarded-Port ${OPENSMITH_TLS_HTTPS_PORT};
+    proxy_set_header X-Request-ID $request_id;
+    proxy_set_header Connection "";
+    proxy_connect_timeout 10s;
+    proxy_send_timeout 300s;
+    proxy_read_timeout 300s;
+    send_timeout 300s;
+
+    # Terminator-local liveness probe (used by the container healthcheck).
+    location = /tls-healthz {
+        access_log off;
+        default_type text/plain;
+        add_header Cache-Control "no-store" always;
+        return 200 "ok\n";
+    }
+
+    # REST API, auth, export (NDJSON streaming), OTLP: straight to FastAPI.
+    location /api/ {
+        proxy_pass $opensmith_api;
+        proxy_request_buffering on;
+        proxy_buffering off;
+        proxy_cache off;
+        gzip off;
+        client_max_body_size 5m;
+        # The API also emits HSTS when OPENSMITH_COOKIE_SECURE=true. Hide that
+        # copy and re-add a single HSTS header here so /api/ responses carry
+        # exactly one HSTS value (the location-level add_header also suppresses
+        # inheritance from the server block).
+        proxy_hide_header Strict-Transport-Security;
+        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+        # NOTE: do NOT add any proxy_set_header here. nginx only inherits the
+        # server-level proxy_set_header directives (Host, X-Real-IP,
+        # X-Forwarded-For/Proto/Host/Port, X-Request-ID, Connection) into a
+        # location when that location defines none of its own. Request
+        # Content-Type / Content-Encoding are forwarded unchanged by default
+        # (OTLP protobuf/JSON + gzip bodies pass through byte-for-byte).
+    }
+
+    # SPA + static assets: through the existing Web nginx, which adds CSP and
+    # the other browser security headers and handles the SPA history fallback.
+    location / {
+        proxy_pass $opensmith_web;
+    }
+}

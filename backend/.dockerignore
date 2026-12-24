@@ -1,0 +1,23 @@
+# Local virtualenvs / caches / test artifacts are never sent to Docker.
+.venv/
+venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.egg-info/
+tests/
+.pytest_cache/
+*.log
+.env
+.env.*
+.git
+.gitignore
+Dockerfile
+.dockerignore
+README.md

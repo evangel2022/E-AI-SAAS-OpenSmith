@@ -1,0 +1,21 @@
+{
+  "algorithm": "ECDSA P-256 (cosign ecdsa-sha2-256-nistp256)",
+  "cosign_version": "v3.1.7",
+  "created_at": "2026-12-24T20:57:30+08:00",
+  "custody_limitations": "Single local key; no HSM/KMS; no dual control; passphrase file co-located with key on the same host; no published rotation/revocation schedule yet.",
+  "fingerprint_note": "public_key_fingerprint = SHA-256 over the DER SubjectPublicKeyInfo, colon-hex, prefixed SHA256:. public_key_pem_sha256 = SHA-256 over the exact PEM file bytes. Neither is a cosign-internal key ID.",
+  "key_id": "opensmith-release-v0.1.1",
+  "private_key_custody": "NOT in this repository. Private key + passphrase live only in protected .tmp/release-keys/release/ on the release machine (NTFS ACL restricted to owner/SYSTEM/Administrators, verified by icacls). This file is the public trust anchor only.",
+  "product": "OpenSmith",
+  "public_key_file": "deploy/release-keys/opensmith-release-v0.1.1.pub.pem",
+  "public_key_fingerprint": "SHA256:86:35:DD:BC:77:88:B6:E1:0B:06:9D:2F:C4:D2:39:2C:84:6D:F5:44:A5:17:A1:38:B9:D7:AC:CA:E8:09:BA:FA",
+  "public_key_pem_sha256": "bfa7a2477cc3e25a9d95ead5774d827758e1db1a6d00ff15cdf2061fd7bbbae2",
+  "public_key_spki_sha256": "8635ddbc7788b6e10b069d2fc4d2392c846df544a517a138b9d7accae809bafa",
+  "purpose": "Detached Sigstore cosign sign-blob signatures over the OpenSmith v0.1.1 release manifest and per-image descriptors (offline, local key).",
+  "release": "0.1.1",
+  "rotation_plan": "Generate a new key pair (generate_release_key.py --name release-v0.1.2 ...), publish new public key + fingerprint, re-sign manifest, publish both fingerprints; old public key stays in history for verifying old releases. Emergency rotation requires re-signing or withdrawing the release.",
+  "schema": "opensmith-release-key/1",
+  "signing_config_file": "deploy/release-keys/signing-config-no-tlog.json",
+  "signing_config_sha256": "aba555091eb343cfd58968fd493ab34a6c8d1cb7d62ef05332c541d8cc149cfd",
+  "signing_mode": "local-key-offline (no Rekor entry, no RFC3161 timestamp, no OIDC/Fulcio, no registry attachment)"
+}

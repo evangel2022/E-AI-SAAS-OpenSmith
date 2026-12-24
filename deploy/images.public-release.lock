@@ -1,0 +1,55 @@
+# OpenSmith v0.1.1 Public Release Hardening — final image lock
+# Task: OPENS-2026-012. Generated: 2026-12-24T13:14Z (21:14 +08:00).
+# STATUS: FINAL FREEZE. No further rebuilds/retags. No registry publication.
+# The v0.1.1 RC image lock at deploy/images.lock is preserved unchanged as
+# historical v0.1.1 evidence (e575/f5f4); this file is the Public Release
+# Hardening lock for the hardened `*-public` images.
+lock_schema: opensmith-public-release-images-lock/1
+product: OpenSmith
+release: 0.1.1
+release_candidate: public-release-hardening
+freeze_status: FINAL
+generated_at: "2026-12-24T21:14:00+08:00"
+platform: linux/amd64
+registry_publication: none
+source_state: "working tree (branch main, no commits); see reports/public-release-hardening/source binding"
+
+release_images:
+  opensmith-api:0.1.1-public:
+    docker_image_id: "sha256:8a82a212af4a64e4918df2b42687503e0801283e59fe92e1f42943250acf566f"
+    created_utc: "2026-12-24T13:12:00Z"
+    tar: "artifacts/public-release-hardening/images/opensmith-api-0.1.1-public.tar"
+    tar_sha256: "9a7dfd3046b720aec7aac87f2bed41a8f71206df49acc11aa3eafd85012db9e7"
+    build_recipe: "backend/Dockerfile -> opensmith-api:0.1.1-public-base (c45f7aed5500...), then flattened with deploy/api-flat/Dockerfile (removes pip/setuptools and stale lower-layer metadata)"
+    base_image: "public.ecr.aws/docker/library/python:3.12-alpine@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc"
+    os: "Alpine 3.25.1"
+    trivy_db: "2026-12-24T07:22:07Z (sha256 654a4330b9413596900e7e32c202910a09fffb0e0edc5349d6759464e5630a43)"
+    trivy_counts: {critical: 0, high: 0, medium: 0, low: 0, unknown: 1}
+  opensmith-web:0.1.1-public:
+    docker_image_id: "sha256:5ab49f7b4b7ce98a59c9710ef2d78e03d649faecb5a40f879ad7fb726cfeecc4"
+    created_utc: "2026-12-24T12:51:35Z"
+    tar: "artifacts/public-release-hardening/images/opensmith-web-0.1.1-public.tar"
+    tar_sha256: "bcc0eb769e2f2c93ca27e38d9a68205e2b67d03eb754cfc34cab24309333b337"
+    build_recipe: "frontend/Dockerfile (node:22-alpine build stage; nginx:1.30-alpine runtime + offline busybox APK patch)"
+    base_image: "public.ecr.aws/docker/library/nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce"
+    build_stage_base: "node:22-alpine@sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914 (build only, not shipped)"
+    os: "Alpine 3.24.4"
+    trivy_db: "2026-12-24T07:22:07Z"
+    trivy_counts: {critical: 0, high: 0, medium: 1, low: 0}
+  opensmith-postgres:0.1.1-public:
+    docker_image_id: "sha256:5dfdbbfc6429ee465774104088570f285524c2d096c2de367f94f2bf6f553a74"
+    created_utc: "2026-12-24T13:00:09Z"
+    tar: "artifacts/public-release-hardening/images/opensmith-postgres-0.1.1-public.tar"
+    tar_sha256: "35875f456cd4d111e2437e7245fd4ea96dc7aefcb573996920b602adc4543add"
+    build_recipe: "deploy/postgres/Dockerfile (postgres:16-alpine base + offline busybox/sqlite APK patch + gosu replaced by su-exec shim; explicit gosu removal layer)"
+    base_image: "postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93"
+    os: "Alpine 3.25.1"
+    trivy_db: "2026-12-24T07:22:07Z"
+    trivy_counts: {critical: 0, high: 0, medium: 0, low: 0, unknown: 1}
+
+build_input_sha256:
+  docker-compose.yml: "7fdcbe9d80ff185df8d93a645c0f896537652df690c60d0e8af2c1e03debf32e"
+  backend/Dockerfile: "8f42a7e9461a64a4ed2aef6b5c44d5681a775203dfcbe0ace932ccd055c39032"
+  deploy/api-flat/Dockerfile: "e4f262619dada0b4dcda46477ad99d9b86e8ec565db5cbd03fc49c2157dd161b"
+  deploy/postgres/Dockerfile: "89bdfcea70109a7258ba1f4e47581efd8bc16b11a1194c33db761133a6189a33"
+  frontend/Dockerfile: "065d2ad18bce623a19ea272f1c779ec7a972a76dd04c0c22f8b84369c791ef59"

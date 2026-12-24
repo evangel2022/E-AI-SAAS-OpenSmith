@@ -1,0 +1,51 @@
+{
+  "image": {
+    "description": "OpenSmith Web Console (static SPA + nginx /api reverse proxy)",
+    "descriptor": "release/v0.1.1/descriptors/web.descriptor.json",
+    "docker_image_id": "sha256:5ab49f7b4b7ce98a59c9710ef2d78e03d649faecb5a40f879ad7fb726cfeecc4",
+    "docker_inspect_id_matches_tar": true,
+    "docker_repo_digests": [
+      "opensmith-web@sha256:5ab49f7b4b7ce98a59c9710ef2d78e03d649faecb5a40f879ad7fb726cfeecc4"
+    ],
+    "docker_save_manifest_sha256": "27309312dac440a3a6923fb6875613117e1f1841767a0090db73868214e224cf",
+    "layer_count": 14,
+    "oci_config_created": "2026-12-24T12:51:35.568928813Z",
+    "oci_config_digest": "sha256:462af5523c336063fb21d6d738557e2b28a7b07e903c13b089c048b8337c4acc",
+    "platform": "linux/amd64",
+    "repo_tags": [
+      "opensmith-web:0.1.1-public"
+    ],
+    "role": "web",
+    "sbom": {
+      "bytes": 139507,
+      "canonical_sha256": "482ad0d0da4c61e0e6c013d2c1f636a29f81d95a68edcdf16caef3c18aedd802",
+      "component_count": 72,
+      "dependency_count": 73,
+      "format": "CycloneDX",
+      "metadata_timestamp": "2026-12-24T13:08:35+00:00",
+      "path": "release/v0.1.1/sbom/container-web.cdx.json",
+      "root_component_name": "/images/opensmith-web-0.1.1-public.tar",
+      "serial_number": "urn:uuid:bfe77a5b-78aa-4e3a-91bc-8d79d9d160b4",
+      "sha256": "a9c8569e7f7c85fd445762ab211250696ee6f712ba7f31d229c0efc1698253bb",
+      "spec_version": "1.7",
+      "tool": "trivy",
+      "tool_version": "0.77.0",
+      "trivy_image_id": "sha256:462af5523c336063fb21d6d738557e2b28a7b07e903c13b089c048b8337c4acc",
+      "trivy_reference": "opensmith-web:0.1.1-public",
+      "trivy_repo_tag": "opensmith-web:0.1.1-public"
+    },
+    "tag": "opensmith-web:0.1.1-public",
+    "tar": {
+      "bytes": 30298112,
+      "distribution": "separate release asset; not stored in Git (supply with --tars-dir to verify tar hash/config digest)",
+      "filename": "opensmith-web-0.1.1-public.tar",
+      "sha256": "bcc0eb769e2f2c93ca27e38d9a68205e2b67d03eb754cfc34cab24309333b337"
+    }
+  },
+  "product": "OpenSmith",
+  "release": "0.1.1",
+  "release_date": "2026-12-24",
+  "release_manifest_sha256": "bff275e84fc984a2efd3f906ff6c0fa6e5cabbd5013942c00943358a5b7731e6",
+  "role": "web",
+  "schema": "opensmith-image-descriptor/1"
+}

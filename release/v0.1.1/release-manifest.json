@@ -1,0 +1,599 @@
+{
+  "images": {
+    "api": {
+      "description": "OpenSmith API + Worker (same image; compose starts api and worker from this tag)",
+      "descriptor": "release/v0.1.1/descriptors/api.descriptor.json",
+      "docker_image_id": "sha256:8a82a212af4a64e4918df2b42687503e0801283e59fe92e1f42943250acf566f",
+      "docker_inspect_id_matches_tar": true,
+      "docker_repo_digests": [
+        "opensmith-api@sha256:8a82a212af4a64e4918df2b42687503e0801283e59fe92e1f42943250acf566f"
+      ],
+      "docker_save_manifest_sha256": "11c47526c54d1e89de0bd7b53c588388c9f2541e99a2e61d8402f9a17269337d",
+      "layer_count": 3,
+      "oci_config_created": "2026-12-24T13:12:00.726394376Z",
+      "oci_config_digest": "sha256:6dc1119892547a0d0bea1be7b2964ad2c195aa0f1f94f0f21377c7e59e078732",
+      "platform": "linux/amd64",
+      "repo_tags": [
+        "opensmith-api:0.1.1-public"
+      ],
+      "role": "api",
+      "sbom": {
+        "bytes": 105814,
+        "canonical_sha256": "f5d392bf85d2af99e3a4e6ebc20084c1a59315178506a57086ae424c538a9ba7",
+        "component_count": 64,
+        "dependency_count": 65,
+        "format": "CycloneDX",
+        "metadata_timestamp": "2026-12-24T13:13:33+00:00",
+        "path": "release/v0.1.1/sbom/container-api.cdx.json",
+        "root_component_name": "/images/opensmith-api-0.1.1-public.tar",
+        "serial_number": "urn:uuid:93cc1fb6-ffa2-4302-806e-6f8675fa41fc",
+        "sha256": "5deec46ef04355d9a36cf039b9dabeb6e79cdea80656eafcf2d866dec3f3fa8d",
+        "spec_version": "1.7",
+        "tool": "trivy",
+        "tool_version": "0.77.0",
+        "trivy_image_id": "sha256:6dc1119892547a0d0bea1be7b2964ad2c195aa0f1f94f0f21377c7e59e078732",
+        "trivy_reference": "opensmith-api:0.1.1-public",
+        "trivy_repo_tag": "opensmith-api:0.1.1-public"
+      },
+      "tag": "opensmith-api:0.1.1-public",
+      "tar": {
+        "bytes": 42513408,
+        "distribution": "separate release asset; not stored in Git (supply with --tars-dir to verify tar hash/config digest)",
+        "filename": "opensmith-api-0.1.1-public.tar",
+        "sha256": "9a7dfd3046b720aec7aac87f2bed41a8f71206df49acc11aa3eafd85012db9e7"
+      }
+    },
+    "postgres": {
+      "description": "OpenSmith PostgreSQL runtime image (postgres:16-alpine base + patched busybox + gosu shim)",
+      "descriptor": "release/v0.1.1/descriptors/postgres.descriptor.json",
+      "docker_image_id": "sha256:5dfdbbfc6429ee465774104088570f285524c2d096c2de367f94f2bf6f553a74",
+      "docker_inspect_id_matches_tar": true,
+      "docker_repo_digests": [
+        "opensmith-postgres@sha256:5dfdbbfc6429ee465774104088570f285524c2d096c2de367f94f2bf6f553a74"
+      ],
+      "docker_save_manifest_sha256": "54996e3e6af8c2b43509d84cbc0faa1dc78eeec117e507e054ae2d0ed73ae923",
+      "layer_count": 16,
+      "oci_config_created": "2026-12-24T13:00:09.061915798Z",
+      "oci_config_digest": "sha256:c05c9703deed4fcfa1453e0279a20ac126cf24bd183588845d14b156fabe36bd",
+      "platform": "linux/amd64",
+      "repo_tags": [
+        "opensmith-postgres:0.1.1-public"
+      ],
+      "role": "postgres",
+      "sbom": {
+        "bytes": 90340,
+        "canonical_sha256": "c319ca4e373721214818afa6c07e81efd3014d35f0a98df4baef7d400fe5e889",
+        "component_count": 47,
+        "dependency_count": 48,
+        "format": "CycloneDX",
+        "metadata_timestamp": "2026-12-24T13:08:46+00:00",
+        "path": "release/v0.1.1/sbom/container-postgres.cdx.json",
+        "root_component_name": "/images/opensmith-postgres-0.1.1-public.tar",
+        "serial_number": "urn:uuid:4b9515b8-3518-4209-b2f1-66caab1f6328",
+        "sha256": "de03eb73782a75a5bf6f2fb7dab0926b8bf19187d566fbfc7478547f97f2f622",
+        "spec_version": "1.7",
+        "tool": "trivy",
+        "tool_version": "0.77.0",
+        "trivy_image_id": "sha256:c05c9703deed4fcfa1453e0279a20ac126cf24bd183588845d14b156fabe36bd",
+        "trivy_reference": "opensmith-postgres:0.1.1-public",
+        "trivy_repo_tag": "opensmith-postgres:0.1.1-public"
+      },
+      "tag": "opensmith-postgres:0.1.1-public",
+      "tar": {
+        "bytes": 121942016,
+        "distribution": "separate release asset; not stored in Git (supply with --tars-dir to verify tar hash/config digest)",
+        "filename": "opensmith-postgres-0.1.1-public.tar",
+        "sha256": "35875f456cd4d111e2437e7245fd4ea96dc7aefcb573996920b602adc4543add"
+      }
+    },
+    "web": {
+      "description": "OpenSmith Web Console (static SPA + nginx /api reverse proxy)",
+      "descriptor": "release/v0.1.1/descriptors/web.descriptor.json",
+      "docker_image_id": "sha256:5ab49f7b4b7ce98a59c9710ef2d78e03d649faecb5a40f879ad7fb726cfeecc4",
+      "docker_inspect_id_matches_tar": true,
+      "docker_repo_digests": [
+        "opensmith-web@sha256:5ab49f7b4b7ce98a59c9710ef2d78e03d649faecb5a40f879ad7fb726cfeecc4"
+      ],
+      "docker_save_manifest_sha256": "27309312dac440a3a6923fb6875613117e1f1841767a0090db73868214e224cf",
+      "layer_count": 14,
+      "oci_config_created": "2026-12-24T12:51:35.568928813Z",
+      "oci_config_digest": "sha256:462af5523c336063fb21d6d738557e2b28a7b07e903c13b089c048b8337c4acc",
+      "platform": "linux/amd64",
+      "repo_tags": [
+        "opensmith-web:0.1.1-public"
+      ],
+      "role": "web",
+      "sbom": {
+        "bytes": 139507,
+        "canonical_sha256": "482ad0d0da4c61e0e6c013d2c1f636a29f81d95a68edcdf16caef3c18aedd802",
+        "component_count": 72,
+        "dependency_count": 73,
+        "format": "CycloneDX",
+        "metadata_timestamp": "2026-12-24T13:08:35+00:00",
+        "path": "release/v0.1.1/sbom/container-web.cdx.json",
+        "root_component_name": "/images/opensmith-web-0.1.1-public.tar",
+        "serial_number": "urn:uuid:bfe77a5b-78aa-4e3a-91bc-8d79d9d160b4",
+        "sha256": "a9c8569e7f7c85fd445762ab211250696ee6f712ba7f31d229c0efc1698253bb",
+        "spec_version": "1.7",
+        "tool": "trivy",
+        "tool_version": "0.77.0",
+        "trivy_image_id": "sha256:462af5523c336063fb21d6d738557e2b28a7b07e903c13b089c048b8337c4acc",
+        "trivy_reference": "opensmith-web:0.1.1-public",
+        "trivy_repo_tag": "opensmith-web:0.1.1-public"
+      },
+      "tag": "opensmith-web:0.1.1-public",
+      "tar": {
+        "bytes": 30298112,
+        "distribution": "separate release asset; not stored in Git (supply with --tars-dir to verify tar hash/config digest)",
+        "filename": "opensmith-web-0.1.1-public.tar",
+        "sha256": "bcc0eb769e2f2c93ca27e38d9a68205e2b67d03eb754cfc34cab24309333b337"
+      }
+    }
+  },
+  "platform": "linux/amd64",
+  "product": "OpenSmith",
+  "provenance": {
+    "attestation": "NOT_RUN — no in-toto/SLSA provenance attestation and no build-platform attestation exists. The provenance block is release-engineer-recorded build metadata, signed only as part of this manifest; it is not independently attested.",
+    "build": {
+      "api_image_build_note": "Final opensmith-api:0.1.1-public is built from deploy/api-flat/Dockerfile: it copies the runtime filesystem of the intermediate opensmith-api:0.1.1-public-base (backend/Dockerfile; python:3.12-alpine base + pinned wheels) into a single-layer FROM scratch image (pip/setuptools and stale build layers removed). Provenance is recorded here; the signed binding is the final image ID + tar/config digest.",
+      "base_images": [
+        {
+          "created": "2026-12-16T02:52:46.206191461Z",
+          "docker_image_id": "sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc",
+          "docker_repo_digests": [
+            "public.ecr.aws/docker/library/python@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc"
+          ],
+          "dockerfiles": [
+            "backend/Dockerfile"
+          ],
+          "oci_config_digest": "sha256:89566be1960185b4cdb3d5c2173d134ad681de75909305f41d554cfeca76aa13",
+          "platform": "linux/amd64",
+          "ref": "public.ecr.aws/docker/library/python:3.12-alpine@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc",
+          "repo_tags": [],
+          "roles": [
+            "api"
+          ],
+          "sbom": {
+            "bytes": 114986,
+            "canonical_sha256": "cefab8e9189f05209431dc7ffde36b0a242028afbca537b69294ca4a87d8b9f1",
+            "component_count": 40,
+            "format": "CycloneDX",
+            "metadata_timestamp": "2026-12-24T13:04:28+00:00",
+            "path": "release/v0.1.1/sbom/base/container-base-python-3.12-alpine.cdx.json",
+            "serial_number": "urn:uuid:40ba6f17-f9c7-49d1-90f2-587acc06fffd",
+            "sha256": "6ca367e5594e25aac135b9c3b2acbd782ef11ac4a9f5891b40dfed9c44c82253",
+            "spec_version": "1.7",
+            "trivy_image_id": "sha256:89566be1960185b4cdb3d5c2173d134ad681de75909305f41d554cfeca76aa13",
+            "trivy_repo_tag": null
+          },
+          "slug": "python-3.12-alpine",
+          "stages": [
+            "api:default"
+          ],
+          "tar_sha256": "24e51279f5ee5817506a52573bb694a4a71ab51fcd4b6ae3c12560aa29ae78c0"
+        },
+        {
+          "created": "2026-10-21T22:58:51.441935893Z",
+          "docker_image_id": "sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914",
+          "docker_repo_digests": [
+            "node@sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914"
+          ],
+          "dockerfiles": [
+            "frontend/Dockerfile"
+          ],
+          "oci_config_digest": "sha256:ae59e9992c6b3e963dd9dac9c476287048177ad8f90ac646669afb738705f56d",
+          "platform": "linux/amd64",
+          "ref": "node:22-alpine",
+          "repo_tags": [
+            "node:22-alpine"
+          ],
+          "roles": [
+            "web"
+          ],
+          "sbom": {
+            "bytes": 624324,
+            "canonical_sha256": "bd4351d3738562621345c730abb4bd9e9c834ca1ce887aa334a69b87ab3e1468",
+            "component_count": 218,
+            "format": "CycloneDX",
+            "metadata_timestamp": "2026-12-24T13:05:24+00:00",
+            "path": "release/v0.1.1/sbom/base/container-base-node-22-alpine.cdx.json",
+            "serial_number": "urn:uuid:01c1643c-5829-4bad-8a4a-e7db09a9bbe9",
+            "sha256": "9a406c4282271f9f136f77573df2bbf767c0b8e8505b256c9b4b51bdf06d857b",
+            "spec_version": "1.7",
+            "trivy_image_id": "sha256:ae59e9992c6b3e963dd9dac9c476287048177ad8f90ac646669afb738705f56d",
+            "trivy_repo_tag": "node:22-alpine"
+          },
+          "slug": "node-22-alpine",
+          "stages": [
+            "web:build"
+          ],
+          "tar_sha256": "dc351e61e10640266c106fb5a32181727ad7d44b4858fbf2305082f5e25b630e"
+        },
+        {
+          "created": "2026-12-09T21:18:38.413968299Z",
+          "docker_image_id": "sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "docker_repo_digests": [
+            "nginx@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+            "public.ecr.aws/docker/library/nginx@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce"
+          ],
+          "dockerfiles": [
+            "frontend/Dockerfile"
+          ],
+          "oci_config_digest": "sha256:4e1344beeb5325f610d40944e24a9cdfda2854969343779710cd8bfab9b5b09b",
+          "platform": "linux/amd64",
+          "ref": "public.ecr.aws/docker/library/nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+          "repo_tags": [],
+          "roles": [
+            "web"
+          ],
+          "sbom": {
+            "bytes": 153307,
+            "canonical_sha256": "d4f0b56a290712a56e42e9318ea535dd2eae8ed3d83a13cb8308aa1c8a84498e",
+            "component_count": 72,
+            "format": "CycloneDX",
+            "metadata_timestamp": "2026-12-24T13:05:58+00:00",
+            "path": "release/v0.1.1/sbom/base/container-base-nginx-1.30-alpine.cdx.json",
+            "serial_number": "urn:uuid:bccad708-37b0-47bd-ba8a-e41c27bddaa1",
+            "sha256": "ebaa7341031627ccc7311bc7ed265b946d57ccfc2837cb81d482986c224975d3",
+            "spec_version": "1.7",
+            "trivy_image_id": "sha256:4e1344beeb5325f610d40944e24a9cdfda2854969343779710cd8bfab9b5b09b",
+            "trivy_repo_tag": null
+          },
+          "slug": "nginx-1.30-alpine",
+          "stages": [
+            "web:runtime"
+          ],
+          "tar_sha256": "ca10a119a28959d14aa355e16a1ed8db094fb1fd30f7a5b4872cb783f1194a74"
+        },
+        {
+          "created": "2026-12-16T02:25:08.689666272Z",
+          "docker_image_id": "sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93",
+          "docker_repo_digests": [
+            "postgres@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93",
+            "public.ecr.aws/docker/library/postgres@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93"
+          ],
+          "dockerfiles": [
+            "deploy/postgres/Dockerfile"
+          ],
+          "oci_config_digest": "sha256:f67ed0fd71923a18e1e67a6a1a3592056b3b85616fdff9c8dc17ef2ea0ebc729",
+          "platform": "linux/amd64",
+          "ref": "postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93",
+          "repo_tags": [],
+          "roles": [
+            "postgres"
+          ],
+          "sbom": {
+            "bytes": 527362,
+            "canonical_sha256": "f15a18b14e556709ded154d10d45b76d121299e1c1850fff9ed115485d98be3e",
+            "component_count": 51,
+            "format": "CycloneDX",
+            "metadata_timestamp": "2026-12-24T13:06:11+00:00",
+            "path": "release/v0.1.1/sbom/base/container-base-postgres-16-alpine.cdx.json",
+            "serial_number": "urn:uuid:bc83109f-9171-45d5-9fc4-0ff311dc0710",
+            "sha256": "cbf48b31deecba99de1fe34ea335093213875c834fd5f18559af08c062e16442",
+            "spec_version": "1.7",
+            "trivy_image_id": "sha256:f67ed0fd71923a18e1e67a6a1a3592056b3b85616fdff9c8dc17ef2ea0ebc729",
+            "trivy_repo_tag": null
+          },
+          "slug": "postgres-16-alpine",
+          "stages": [
+            "postgres:default"
+          ],
+          "tar_sha256": "dd83fd2e78b0fa196472efe747c9b9acb6b7071ba4f937428d6d7eab2943710f"
+        }
+      ],
+      "builder": "Local Docker Desktop build on Windows (WSL2 backend), containerd image store; images built from the release source tree by the release lead; no remote CI.",
+      "ci_note": "Remote GitHub Actions execution NOT_RUN (repository had no commits and no remote runs at signing time). Local workflow static validation and clean-checkout public verification only; see release/v0.1.1/README.md.",
+      "ci_run": false,
+      "compose": {
+        "bytes": 4644,
+        "path": "docker-compose.yml",
+        "sha256": "7fdcbe9d80ff185df8d93a645c0f896537652df690c60d0e8af2c1e03debf32e"
+      },
+      "compose_version": "5.5.1",
+      "docker_client_server": "29.8.2|29.8.2",
+      "dockerfiles": [
+        {
+          "bytes": 3434,
+          "path": "backend/Dockerfile",
+          "sha256": "8f42a7e9461a64a4ed2aef6b5c44d5681a775203dfcbe0ace932ccd055c39032"
+        },
+        {
+          "bytes": 3390,
+          "path": "frontend/Dockerfile",
+          "sha256": "065d2ad18bce623a19ea272f1c779ec7a972a76dd04c0c22f8b84369c791ef59"
+        },
+        {
+          "bytes": 2077,
+          "path": "deploy/postgres/Dockerfile",
+          "sha256": "89bdfcea70109a7258ba1f4e47581efd8bc16b11a1194c33db761133a6189a33"
+        },
+        {
+          "bytes": 2303,
+          "path": "deploy/api-flat/Dockerfile",
+          "sha256": "e4f262619dada0b4dcda46477ad99d9b86e8ec565db5cbd03fc49c2157dd161b"
+        }
+      ],
+      "intermediate_images": [
+        {
+          "created": "2026-12-24T13:10:53.939176297Z",
+          "docker_image_id": "sha256:c45f7aed55003f9d5004d244ba0a488895ff5e7e560a776db41a2b165503345d",
+          "ref": "opensmith-api:0.1.1-public-base",
+          "repo_digests": [
+            "opensmith-api@sha256:c45f7aed55003f9d5004d244ba0a488895ff5e7e560a776db41a2b165503345d"
+          ]
+        }
+      ]
+    },
+    "sbom_generation": {
+      "canonicalization": "drop serialNumber + metadata.timestamp + random component bom-ref; rewrite dependencies refs/dependsOn to stable component identities; sort properties/externalReferences/components/dependencies; compact sorted-key JSON; sha256",
+      "command_template": "docker run --rm -v <images>:/images:ro -v <private-trivy-cache>:/cache aquasec/trivy:latest image --cache-dir /cache --input /images/<tar> --scanners vuln,license --format cyclonedx --output /dev/stdout --no-progress --skip-db-update --skip-java-db-update --timeout 20m",
+      "db_schema_version": 2,
+      "db_sha256": "654a4330b9413596900e7e32c202910a09fffb0e0edc5349d6759464e5630a43",
+      "db_source": "local offline Trivy DB cache used by the release engineer (not distributed); DB SHA-256 bound in db_sha256",
+      "db_updated_at": "2026-12-24T07:22:07.352211056Z",
+      "generations": {
+        "api": {
+          "canonical_equal": true,
+          "canonical_sha256_gen1": "f5d392bf85d2af99e3a4e6ebc20084c1a59315178506a57086ae424c538a9ba7",
+          "canonical_sha256_gen2": "f5d392bf85d2af99e3a4e6ebc20084c1a59315178506a57086ae424c538a9ba7",
+          "component_sets_equal": true,
+          "gen1": {
+            "bytes": 105814,
+            "component_count": 64,
+            "metadata_timestamp": "2026-12-24T13:13:33+00:00",
+            "output": "release/v0.1.1/sbom/container-api.cdx.json",
+            "raw_sha256": "5deec46ef04355d9a36cf039b9dabeb6e79cdea80656eafcf2d866dec3f3fa8d",
+            "serial_number": "urn:uuid:93cc1fb6-ffa2-4302-806e-6f8675fa41fc"
+          },
+          "gen2": {
+            "bytes": 105814,
+            "component_count": 64,
+            "metadata_timestamp": "2026-12-24T13:13:37+00:00",
+            "output": "reproducibility second-generation SBOM (not distributed; canonical hash recorded)",
+            "raw_sha256": "3c20aa863aa11d590a38c27a9b2e1350232a53ba2d400c16ff0847cb6d3f1407",
+            "serial_number": "urn:uuid:903a896f-b505-4081-ac9f-a633a150c1bd"
+          },
+          "generations": 2,
+          "only_in_gen1": [],
+          "only_in_gen2": [],
+          "raw_bytes_identical": false
+        },
+        "base:nginx-1.30-alpine": {
+          "canonical_sha256_gen1": "d4f0b56a290712a56e42e9318ea535dd2eae8ed3d83a13cb8308aa1c8a84498e",
+          "gen1": {
+            "bytes": 153307,
+            "component_count": 72,
+            "metadata_timestamp": "2026-12-24T13:05:58+00:00",
+            "output": "release/v0.1.1/sbom/base/container-base-nginx-1.30-alpine.cdx.json",
+            "raw_sha256": "ebaa7341031627ccc7311bc7ed265b946d57ccfc2837cb81d482986c224975d3",
+            "serial_number": "urn:uuid:bccad708-37b0-47bd-ba8a-e41c27bddaa1"
+          },
+          "gen2": null,
+          "generations": 1
+        },
+        "base:node-22-alpine": {
+          "canonical_sha256_gen1": "bd4351d3738562621345c730abb4bd9e9c834ca1ce887aa334a69b87ab3e1468",
+          "gen1": {
+            "bytes": 624324,
+            "component_count": 218,
+            "metadata_timestamp": "2026-12-24T13:05:24+00:00",
+            "output": "release/v0.1.1/sbom/base/container-base-node-22-alpine.cdx.json",
+            "raw_sha256": "9a406c4282271f9f136f77573df2bbf767c0b8e8505b256c9b4b51bdf06d857b",
+            "serial_number": "urn:uuid:01c1643c-5829-4bad-8a4a-e7db09a9bbe9"
+          },
+          "gen2": null,
+          "generations": 1
+        },
+        "base:postgres-16-alpine": {
+          "canonical_sha256_gen1": "f15a18b14e556709ded154d10d45b76d121299e1c1850fff9ed115485d98be3e",
+          "gen1": {
+            "bytes": 527362,
+            "component_count": 51,
+            "metadata_timestamp": "2026-12-24T13:06:11+00:00",
+            "output": "release/v0.1.1/sbom/base/container-base-postgres-16-alpine.cdx.json",
+            "raw_sha256": "cbf48b31deecba99de1fe34ea335093213875c834fd5f18559af08c062e16442",
+            "serial_number": "urn:uuid:bc83109f-9171-45d5-9fc4-0ff311dc0710"
+          },
+          "gen2": null,
+          "generations": 1
+        },
+        "base:python-3.12-alpine": {
+          "canonical_sha256_gen1": "cefab8e9189f05209431dc7ffde36b0a242028afbca537b69294ca4a87d8b9f1",
+          "gen1": {
+            "bytes": 114986,
+            "component_count": 40,
+            "metadata_timestamp": "2026-12-24T13:04:28+00:00",
+            "output": "release/v0.1.1/sbom/base/container-base-python-3.12-alpine.cdx.json",
+            "raw_sha256": "6ca367e5594e25aac135b9c3b2acbd782ef11ac4a9f5891b40dfed9c44c82253",
+            "serial_number": "urn:uuid:40ba6f17-f9c7-49d1-90f2-587acc06fffd"
+          },
+          "gen2": null,
+          "generations": 1
+        },
+        "postgres": {
+          "canonical_equal": true,
+          "canonical_sha256_gen1": "c319ca4e373721214818afa6c07e81efd3014d35f0a98df4baef7d400fe5e889",
+          "canonical_sha256_gen2": "c319ca4e373721214818afa6c07e81efd3014d35f0a98df4baef7d400fe5e889",
+          "component_sets_equal": true,
+          "gen1": {
+            "bytes": 90340,
+            "component_count": 47,
+            "metadata_timestamp": "2026-12-24T13:08:46+00:00",
+            "output": "release/v0.1.1/sbom/container-postgres.cdx.json",
+            "raw_sha256": "de03eb73782a75a5bf6f2fb7dab0926b8bf19187d566fbfc7478547f97f2f622",
+            "serial_number": "urn:uuid:4b9515b8-3518-4209-b2f1-66caab1f6328"
+          },
+          "gen2": {
+            "bytes": 90340,
+            "component_count": 47,
+            "metadata_timestamp": "2026-12-24T13:08:51+00:00",
+            "output": "reproducibility second-generation SBOM (not distributed; canonical hash recorded)",
+            "raw_sha256": "b3b58eea60d2b17a22caab7c43585a85accc854f94ac7eead59ffb36baa0e7e5",
+            "serial_number": "urn:uuid:63548525-51f3-4222-a2b7-f7aacfce15c3"
+          },
+          "generations": 2,
+          "only_in_gen1": [],
+          "only_in_gen2": [],
+          "raw_bytes_identical": false
+        },
+        "web": {
+          "canonical_equal": true,
+          "canonical_sha256_gen1": "482ad0d0da4c61e0e6c013d2c1f636a29f81d95a68edcdf16caef3c18aedd802",
+          "canonical_sha256_gen2": "482ad0d0da4c61e0e6c013d2c1f636a29f81d95a68edcdf16caef3c18aedd802",
+          "component_sets_equal": true,
+          "gen1": {
+            "bytes": 139507,
+            "component_count": 72,
+            "metadata_timestamp": "2026-12-24T13:08:35+00:00",
+            "output": "release/v0.1.1/sbom/container-web.cdx.json",
+            "raw_sha256": "a9c8569e7f7c85fd445762ab211250696ee6f712ba7f31d229c0efc1698253bb",
+            "serial_number": "urn:uuid:bfe77a5b-78aa-4e3a-91bc-8d79d9d160b4"
+          },
+          "gen2": {
+            "bytes": 139507,
+            "component_count": 72,
+            "metadata_timestamp": "2026-12-24T13:08:37+00:00",
+            "output": "reproducibility second-generation SBOM (not distributed; canonical hash recorded)",
+            "raw_sha256": "fe1a254546cbd1a05291b8314a6df36cb0f5606954b0603a2a38223cb0d3fdf3",
+            "serial_number": "urn:uuid:4cf8f2c0-f7c9-449c-a616-00f1bc8af277"
+          },
+          "generations": 2,
+          "only_in_gen1": [],
+          "only_in_gen2": [],
+          "raw_bytes_identical": false
+        }
+      },
+      "notes": "Two independent generations per release image; raw CycloneDX bytes differ only in serialNumber and metadata.timestamp; canonical view and component set must be equal. Base images: one generation. DB is the frozen local cache at UpdatedAt 2026-12-24T07:22:07Z; fresh DB downloads were not possible from this network.",
+      "scanners": "vuln,license",
+      "tool": "trivy",
+      "version": "0.77.0"
+    },
+    "signing_tool": {
+      "asset": "cosign_3.1.7_amd64.deb (official GitHub release; extracted /usr/bin/cosign-linux-amd64)",
+      "asset_sha256": "65a67257b2916e20172687e38fdf4798eeab759c49c69eb6d767cb156121f196",
+      "build_date": "2026-12-17T14:05:43Z",
+      "checksums_verified": "cosign verify-blob keyless identity keyless@projectsigstore.iam.gserviceaccount.com / issuer https://accounts.google.com -> Verified OK",
+      "git_commit": "b885999ed48e497e2d8992e9bb89a3b69eedf687",
+      "go_version": "go1.27.3",
+      "name": "sigstore/cosign",
+      "platform": "linux/amd64",
+      "version": "v3.1.7"
+    }
+  },
+  "public_bundle": {
+    "description": "Public, clean-checkout verification materials for the OpenSmith v0.1.1 hardened Release Candidate. Image tar blobs are separate release assets (not in Git). Internal audit reports and private keys are NOT part of the public bundle.",
+    "notices": {
+      "file_count": 469,
+      "files_list": "release/v0.1.1/notices-files.sha256",
+      "files_list_sha256": "65331cae8c99ab00be2d0e0208afbd88520150b5478afc3de20218dc778890b9",
+      "note": "Companion notice bundle delivered with the distribution source; NOT baked into the frozen images (see README/notices).",
+      "path": "deploy/notices",
+      "tree_sha256": "c4bd97ccf304e80600dba69f23dd5012d0864067ba2f420e14784a22c7ead0dd"
+    },
+    "public_key": "release/v0.1.1/release-public-key.pem",
+    "release_dir": "release/v0.1.1",
+    "signing_config": "release/v0.1.1/signing-config-no-tlog.json",
+    "source_files_list": "release/v0.1.1/source-files.sha256",
+    "source_files_list_sha256": "a77675ff479dc1ee400cda19ce4385fe201728ffe704bfee49b9b078848fc040",
+    "verification_notes": [
+      "Detached offline cosign ECDSA-P256 signature over this manifest, plus one descriptor per image; local key only, no registry/Rekor/TSA/OIDC/SLSA.",
+      "Clean checkout verification needs only public repository files + a cosign v3.1.7 binary. No private key, .tmp, artifacts or internal reports are required.",
+      "Image tarballs are not in Git; pass --tars-dir to verify tar SHA-256/OCI config digest; pass --check-docker to compare local Docker image IDs.",
+      "Release is v0.1.1 hardened Release Candidate / controlled pilot; public release GO is NO_GO (external gates listed in public_status)."
+    ],
+    "verification_runner": "scripts/public-release/signing/verify-public-release.sh",
+    "verification_script": "scripts/public-release/signing/verify_public_release.py"
+  },
+  "public_status": {
+    "external_gates_not_run": [
+      "B-01 real public-CA HTTPS on a real domain (local internal-CA test only)",
+      "B-02 independent third-party penetration test",
+      "B-03 remote GitHub Actions execution (repository had no commits/push)",
+      "B-04 registry-attached signatures, Rekor transparency, OIDC, RFC3161, SLSA",
+      "B-05 newest Trivy DB rescan (scans used 2026-12-24T07:22:07Z DB)",
+      "B-06 legal/trademark opinion and final notice/source-offer closure",
+      "B-07 external KMS/HSM and real third-party offsite backup",
+      "B-08 production topology/CDN/WAF/real client-IP/public soak"
+    ],
+    "limits": "No independent third-party security certification; no legal approval; 'OpenSmith' trademark not cleared; not HA/SLA; not validated on macOS or other clouds.",
+    "public_release_go": "NO_GO",
+    "stage": "v0.1.1 hardened Release Candidate — controlled pilot / private evaluation"
+  },
+  "release": "0.1.1",
+  "release_channel": "public-release-hardening",
+  "release_date": "2026-12-24",
+  "schema": "opensmith-public-release-manifest/1",
+  "signing": {
+    "cosign": {
+      "git_commit": "b885999ed48e497e2d8992e9bb89a3b69eedf687",
+      "git_tree_state": "clean",
+      "platform": "linux/amd64",
+      "version": "v3.1.7"
+    },
+    "image_descriptors": true,
+    "key_algorithm": "ecdsa-sha2-256-nistp256 (ECDSA P-256)",
+    "note": "Detached offline cosign signatures over this public manifest and one descriptor per image, using the pinned release public key (same key as the original release; no rotation). No Rekor entry, no RFC3161 timestamp, no OIDC/Fulcio identity, no registry-attached signature. The two public Rekor entries 4577761248/4577762467 belong to a throwaway test key and are NOT release signatures.",
+    "oidc_keyless": false,
+    "public_key_fingerprint": "SHA256:86:35:DD:BC:77:88:B6:E1:0B:06:9D:2F:C4:D2:39:2C:84:6D:F5:44:A5:17:A1:38:B9:D7:AC:CA:E8:09:BA:FA",
+    "public_key_path": "release/v0.1.1/release-public-key.pem",
+    "public_key_pem_sha256": "bfa7a2477cc3e25a9d95ead5774d827758e1db1a6d00ff15cdf2061fd7bbbae2",
+    "public_key_spki_sha256": "8635ddbc7788b6e10b069d2fc4d2392c846df544a517a138b9d7accae809bafa",
+    "registry_attached": false,
+    "rekor_transparency_log": false,
+    "rfc3161_timestamp": false,
+    "scheme": "detached-sigstore-cosign-blob",
+    "signing_config_path": "release/v0.1.1/signing-config-no-tlog.json",
+    "signing_config_sha256": "aba555091eb343cfd58968fd493ab34a6c8d1cb7d62ef05332c541d8cc149cfd",
+    "signing_mode": "local-key-offline",
+    "verify_command": "python scripts/public-release/signing/verify_public_release.py --repo-root . [--tars-dir <dir>] [--check-docker]"
+  },
+  "source": {
+    "bytes_hashed": 7546000,
+    "file_count": 176,
+    "files_list": "release/v0.1.1/source-files.sha256",
+    "git": {
+      "head": null,
+      "note": "Repository had no commits (unborn HEAD) and no remote CI runs at signing time; source state is identified solely by tree_sha256. Local audit reports are not part of the public bundle."
+    },
+    "scope": {
+      "description": "Image build inputs only: backend/**, frontend/** (including apks/, LICENSE, THIRD_PARTY_LICENSES.md), deploy/api-flat/** (final flattened API image), deploy/postgres/**, deploy/base-patches/**, docker-compose.yml, .env.example. Excludes node_modules, dist, .venv/venv, caches, logs and .env; docs, README, root reports, scripts, tests, .github, .git, artifacts and .tmp are out of scope so post-signing documentation or hardening-output edits do not invalidate the signed image build input hash.",
+      "exclude": [
+        "**/node_modules/**",
+        "**/dist/**",
+        "**/__pycache__/**",
+        "**/*.pyc",
+        "**/*.pyo",
+        "**/.pytest_cache/**",
+        "**/.vite/**",
+        "**/coverage/**",
+        "**/.venv/**",
+        "**/venv/**",
+        "**/.ruff_cache/**",
+        "**/.mypy_cache/**",
+        "**/*.egg-info/**",
+        "**/htmlcov/**",
+        "**/playwright-report/**",
+        "**/test-results/**",
+        "**/*.tgz",
+        ".env",
+        "**/.env",
+        "**/.env.*",
+        "**/*.log",
+        "**/.DS_Store",
+        "**/Thumbs.db"
+      ],
+      "format": "sha256 over UTF-8 lines '<file_sha256>  <repo-relative-posix-path>\\n' sorted by path; file_count + tree_sha256 recorded",
+      "include": [
+        "backend",
+        "frontend",
+        "deploy/api-flat",
+        "deploy/postgres",
+        "deploy/base-patches",
+        "docker-compose.yml",
+        ".env.example"
+      ]
+    },
+    "tree_sha256": "ac5d3be3d831384a7aae57056c269aedcf15edd12b9883d63b721c3c4d6e2fd3"
+  }
+}

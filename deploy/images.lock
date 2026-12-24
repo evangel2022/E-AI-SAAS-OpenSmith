@@ -1,0 +1,143 @@
+# OpenSmith v0.1.1 — image digest lock / freeze record
+#
+# Captured: 2026-12-24 19:29 +08:00; API evidence re-captured 19:41 +08:00 after the 19:33:36 API rebuild (Asia/Shanghai) from the local Docker daemon
+# (Docker Desktop, linux/amd64, containerd image store) on the release machine.
+# Product: OpenSmith 0.1.1.  Scope: base images used by Dockerfiles/Compose and
+# the two locally built release images that were vulnerability-scanned and
+# inventoried for the v0.1.1 SBOM.
+#
+# STATUS: RECORD ONLY — this file is NOT wired into Dockerfiles/docker-compose.yml.
+# All Dockerfiles and compose currently reference tag-only images:
+#   backend/Dockerfile : python:3.12-slim
+#   frontend/Dockerfile: node:22-alpine (build stage), nginx:1.27-alpine (runtime)
+#   docker-compose.yml : postgres:16-alpine
+# Pinning to these digests is a recommended follow-up (see reports/v0.1.1/
+# DEPENDENCY_AUDIT.md §Image pinning). Dockerfiles/compose were not edited by
+# the supply-chain workstream.
+#
+# MULTI-ARCH CAVEAT
+# The RepoDigests below are the *linux/amd64 manifest digests* recorded by
+# Docker for the images pulled/saved on this host. They are sufficient for
+# `image@sha256:...` pins on an amd64 host. For a multi-arch image reference the
+# registry resolves a manifest-list/index digest, which is a different hash.
+# Before pinning in a Dockerfile for multi-arch builds, obtain the index digest
+# from a network with Docker Hub access (`docker buildx imagetools inspect
+# <image>:<tag>`), or add `--platform=linux/amd64` to the build. Docker Hub was
+# unreachable from the audit host on 2026-12-24, so remote index digests could
+# not be re-verified; the digests here are the local pull digests.
+#
+# Note: with the containerd image store, the Docker image ID / RepoDigest shown
+# by `docker image inspect` differs from the OCI config digest inside
+# `docker save` archives and from Trivy's metadata.imageID. Both are recorded
+# for the release images so scans can be tied to the exact frozen content.
+
+lock_schema: opensmith-images-lock/1
+generated_at: "2026-12-24T19:41:00+08:00"
+product: OpenSmith
+release: "0.1.1"
+platform: linux/amd64
+docker_client: "Docker Desktop (Compose v5.5.1); image store: containerd"
+hub_reachability: "registry-1.docker.io unreachable from audit host (TLS/connect timeouts); digests are local pull/save records"
+
+base_images:
+  python:3.12-slim:
+    used_by: "backend/Dockerfile (API + worker base)"
+    dockerfile_tag: "python:3.12-slim"
+    tag_pin_recommendation: "python:3.12-slim@sha256:b18b261e1b4974b4f321451ad5251ded85abb22c2b8b262da527dda1d031ab30"
+    repo_digests:
+      - "python@sha256:b18b261e1b4974b4f321451ad5251ded85abb22c2b8b262da527dda1d031ab30"
+      - "public.ecr.aws/docker/library/python@sha256:b18b261e1b4974b4f321451ad5251ded85abb22c2b8b262da527dda1d031ab30"
+    local_image_id: "sha256:b18b261e1b4974b4f321451ad5251ded85abb22c2b8b262da527dda1d031ab30"
+    created: "2026-10-28T02:03:39.583192962Z"
+    os: "Debian 13.7 (slim); Python 3.12.16 in image"
+    trivy: "312 vulns: 0 CRITICAL, 67 HIGH, 134 MEDIUM, 92 LOW; 98 fixable, 214 unfixed"
+    notes: "Tag image is ~8 weeks old at freeze; fresh pull may carry newer Debian security updates (not verifiable here, Docker Hub unreachable)."
+
+  nginx:1.27-alpine:
+    used_by: "frontend/Dockerfile runtime stage (opensmith-web)"
+    dockerfile_tag: "nginx:1.27-alpine"
+    tag_pin_recommendation: "nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10"
+    repo_digests:
+      - "nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10"
+      - "public.ecr.aws/docker/library/nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10"
+    local_image_id: "sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10"
+    created: "2025-04-16T14:50:31Z"
+    os: "Alpine 3.21.3 — END OF LIFE (Trivy EOSL=true)"
+    trivy: "238 vulns: 3 CRITICAL, 77 HIGH, 109 MEDIUM, 49 LOW; all OS packages, all reported fixable in newer Alpine packages"
+    notes: "Primary residual risk for the web image. See ALTERNATIVE below."
+    alternative_tested:
+      tag: "nginx:1.29-alpine"
+      local_image_id: "sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de"
+      repo_digest: "nginx@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de"
+      created: "2026-04-15T21:19:04.004308858Z"
+      os: "Alpine 3.23.4 (not EOSL)"
+      trivy: "299 vulns: 1 CRITICAL, 77 HIGH, 107 MEDIUM, 112 LOW; all reported fixable"
+      verdict: "Not an adequate fix by itself: EOSL clears and CRITICAL drops 3->1, but HIGH is unchanged (77). Local tag is also months stale; a fresh pull/rebuild + rescan on a patched base is required."
+
+  node:22-alpine:
+    used_by: "frontend/Dockerfile build stage ONLY (not present in opensmith-web runtime image)"
+    dockerfile_tag: "node:22-alpine"
+    tag_pin_recommendation: "node:22-alpine@sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914"
+    repo_digests:
+      - "node@sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914"
+      - "public.ecr.aws/docker/library/node@sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914"
+    local_image_id: "sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914"
+    created: "2026-10-21T22:58:51.441935893Z"
+    os: "Alpine 3.24.3; Node.js/npm + bundled npm dependencies"
+    trivy: "97 vulns: 1 CRITICAL, 49 HIGH, 33 MEDIUM, 14 LOW (43 OS + 54 lang); 96 fixable, 1 unfixed"
+    notes: "Build-stage only. npm packages flagged inside the base image are not shipped in the final web image; the final web SBOM/scans do not contain node/npm."
+
+  postgres:16-alpine:
+    used_by: "docker-compose.yml postgres service"
+    dockerfile_tag: "postgres:16-alpine"
+    tag_pin_recommendation: "postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93"
+    repo_digests:
+      - "postgres@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93"
+    local_image_id: "sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93"
+    created: "2026-12-16T02:25:08.689666272Z"
+    os: "Alpine 3.25.1; PostgreSQL 16 + bundled Go tooling"
+    trivy: "79 vulns: 1 CRITICAL, 32 HIGH, 38 MEDIUM, 7 LOW (13 OS + 66 Go); all reported fixable"
+    notes: "Image built 2026-12-16 (8 days before freeze); CRITICAL CVE-2025-68121 is Go stdlib v1.24.6 (fix >=1.24.13). Fresh pull helps only if upstream rebuilt; cannot verify remotely."
+
+release_images:
+  opensmith-api:0.1.1:
+    source: "locally built from the final v0.1.1 source tree during main-stack recreation (19:33 +08:00); same image used for api and worker"
+    repo_tag: "opensmith-api:0.1.1"
+    docker_image_id: "sha256:e57515a1147a58867cc4652399b432ec8f183e752d17fb664358a86659466866"
+    repo_digests: ["opensmith-api@sha256:e57515a1147a58867cc4652399b432ec8f183e752d17fb664358a86659466866"]
+    repo_digest_caveat: "local-only pseudo digest equal to the Docker image ID; NOT a registry digest. After pushing to a registry the digest will change."
+    tar_archive: "artifacts/v0.1.1/supply-chain/images/opensmith-api-0.1.1.tar"
+    tar_sha256: "3e97a5d12a6da645c5ce72a390499178d61dcf6bc3c2c1030ddf71ac7ce29868"
+    tar_bytes: 63982592
+    trivy_config_digest: "sha256:cfb77530a6ed0550b5831ce97a6d27c637275867ec096cb607f6871e6298e771"
+    created: "2026-12-24T11:33:36.504530139Z"
+    trivy: "312 vulns: 0 CRITICAL, 67 HIGH, 134 MEDIUM, 92 LOW; 98 fixable, 214 unfixed (OS 306 + pip 6) — identical counts to the superseded e1ee build on the same base"
+    sbom: "reports/v0.1.1/SBOM/container-api.cdx.json"
+    vuln_raw: "artifacts/v0.1.1/supply-chain/trivy/opensmith-api-0.1.1.vuln.json"
+
+  opensmith-web:0.1.1:
+    source: "locally built with docker compose build web / WSL quickstart from final v0.1.1 source tree"
+    repo_tag: "opensmith-web:0.1.1"
+    docker_image_id: "sha256:f5f43d5f7df7bf2f66f9bbf83d6642df88cf1d16a0d80efa14081a53c29d77f4"
+    repo_digests: ["opensmith-web@sha256:f5f43d5f7df7bf2f66f9bbf83d6642df88cf1d16a0d80efa14081a53c29d77f4"]
+    repo_digest_caveat: "local-only pseudo digest equal to the Docker image ID; NOT a registry digest. After pushing to a registry the digest will change."
+    tar_archive: "artifacts/v0.1.1/supply-chain/images/opensmith-web-0.1.1.tar"
+    tar_sha256: "3f86b611bc6eeca3c420a42997baa340e00aca4f9bfd1163c480f6ddf8953d7a"
+    tar_bytes: 21643776
+    trivy_config_digest: "sha256:81e993356366d78aac19261cc644b0156446e36ba37c042d1b52764a483a06d0"
+    created: "2026-12-24T11:09:47.051685739Z"
+    trivy: "238 vulns: 3 CRITICAL, 77 HIGH, 109 MEDIUM, 49 LOW; all OS (inherited 1:1 from nginx:1.27-alpine); 238 fixable"
+    sbom: "reports/v0.1.1/SBOM/container-web.cdx.json"
+    vuln_raw: "artifacts/v0.1.1/supply-chain/trivy/opensmith-web-0.1.1.vuln.json"
+
+freeze:
+  status: "FINAL FREEZE — lead confirmed API e57515a1… + web f5f43d5f… as final (2026-12-24, after the 19:33:36 API rebuild; no further rebuilds/retags). Evidence re-frozen against these tags 19:41–19:51 +08:00; e575 replaces the previously frozen e1ee build; web unchanged since 19:09:47."
+  frozen_image_ids:
+    opensmith-api:0.1.1: "sha256:e57515a1147a58867cc4652399b432ec8f183e752d17fb664358a86659466866"
+    opensmith-web:0.1.1: "sha256:f5f43d5f7df7bf2f66f9bbf83d6642df88cf1d16a0d80efa14081a53c29d77f4"
+  superseded_images_not_scanned_for_final:
+    - "opensmith-api:0.1.1 sha256:04ec407bc42caec51bc55b9a2b910b1d76fee8966e8e95708eceb7f3677ef2b1 (created 19:02; overwritten by 19:14 rebuild; scanned artifacts replaced)"
+    - "opensmith-api:0.1.1 sha256:e1ee16c598eec2b2fd51464bb9fd9c897e937ed93846df67d135eadb58c336d0 (created 19:14:16; frozen by lead ~19:27; overwritten by 19:33:36 stack-recreate build; no longer present locally; scans/SBOM replaced with e575 evidence; e1ee tar hash was 1355c87d…)"
+    - "opensmith-web:0.1.1 sha256:86e0a23b80e3af9043f3711b7bda14a61f83758506db6618831ea3ad9e645400 (created 19:01; overwritten by 19:09 rebuild; scanned artifacts replaced)"
+  scan_binding: "Trivy metadata.imageID matches the current tar config digests (cfb77530… api / 81e99335… web); tar SHA-256 in this file binds the exact content. Docker image ID differs from the OCI config digest under the containerd store — both recorded."
+  note: "Evidence freeze is as of 2026-12-24 19:41 +08:00; any rebuild changes the image ID and invalidates the container SBOM/vuln bindings until re-scanned. The api image was rebuilt three times during the release window (19:02, 19:14, 19:33) from the same source tree with different layer digests; only the 19:33 image is tagged opensmith-api:0.1.1 now. CI for this release was NOT run; this lock is a local record."

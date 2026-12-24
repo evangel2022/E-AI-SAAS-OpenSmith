@@ -1,0 +1,2 @@
+# Pinned Python dependency for scripts/release-ci lock parsing (CI installs this).
+pyyaml==6.0.3

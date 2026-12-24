@@ -1,0 +1,119 @@
+version: 2
+updates:
+  # Python backend runtime/dev pins (requirements*.txt)
+  - package-ecosystem: "pip"
+    directory: "/backend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels: ["dependencies", "backend"]
+    commit-message:
+      prefix: "deps(backend)"
+    groups:
+      backend-patch-minor:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  # Frontend: runtime + build/test dependencies (lockfile). react-router-dom is
+  # already on v7.18.8; vitest/jsdom majors are intentionally NOT auto-bumped
+  # (dev-only findings documented in reports/v0.1.1/DEPENDENCY_AUDIT.md).
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels: ["dependencies", "frontend"]
+    commit-message:
+      prefix: "deps(frontend)"
+    ignore:
+      - dependency-name: "vitest"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "jsdom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "vite"
+        update-types: ["version-update:semver-major"]
+    groups:
+      frontend-patch-minor:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  # TypeScript SDK: dev toolchain only (zero runtime deps)
+  - package-ecosystem: "npm"
+    directory: "/sdks/typescript"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels: ["dependencies", "typescript-sdk"]
+    commit-message:
+      prefix: "deps(ts-sdk)"
+    ignore:
+      - dependency-name: "vitest"
+        update-types: ["version-update:semver-major"]
+    groups:
+      ts-sdk-patch-minor:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  # Browser acceptance + example tooling (dev-only, not distributed)
+  - package-ecosystem: "npm"
+    directory: "/tests/e2e"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 3
+    labels: ["dependencies", "tests"]
+    commit-message:
+      prefix: "deps(e2e)"
+  - package-ecosystem: "npm"
+    directory: "/examples/typescript"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 3
+    labels: ["dependencies", "examples"]
+    commit-message:
+      prefix: "deps(examples)"
+
+  # Python SDK build/dev (pyproject.toml; no lockfile)
+  - package-ecosystem: "pip"
+    directory: "/sdks/python"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3
+    labels: ["dependencies", "python-sdk"]
+    commit-message:
+      prefix: "deps(python-sdk)"
+
+  # Base images in Dockerfiles and Compose. Dependabot will open PRs for newer
+  # tags/digests; base-image upgrades still require a rebuild + Trivy rescan
+  # before release (see reports/v0.1.1/DEPENDENCY_AUDIT.md).
+  - package-ecosystem: "docker"
+    directory: "/backend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3
+    labels: ["dependencies", "docker"]
+    commit-message:
+      prefix: "deps(docker-backend)"
+  - package-ecosystem: "docker"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3
+    labels: ["dependencies", "docker"]
+    commit-message:
+      prefix: "deps(docker-frontend)"
+
+  # GitHub Actions used by .github/workflows/ci.yml
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 3
+    labels: ["dependencies", "ci"]
+    commit-message:
+      prefix: "deps(actions)"

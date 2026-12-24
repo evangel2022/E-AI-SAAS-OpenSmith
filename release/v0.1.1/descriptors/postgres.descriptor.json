@@ -1,0 +1,51 @@
+{
+  "image": {
+    "description": "OpenSmith PostgreSQL runtime image (postgres:16-alpine base + patched busybox + gosu shim)",
+    "descriptor": "release/v0.1.1/descriptors/postgres.descriptor.json",
+    "docker_image_id": "sha256:5dfdbbfc6429ee465774104088570f285524c2d096c2de367f94f2bf6f553a74",
+    "docker_inspect_id_matches_tar": true,
+    "docker_repo_digests": [
+      "opensmith-postgres@sha256:5dfdbbfc6429ee465774104088570f285524c2d096c2de367f94f2bf6f553a74"
+    ],
+    "docker_save_manifest_sha256": "54996e3e6af8c2b43509d84cbc0faa1dc78eeec117e507e054ae2d0ed73ae923",
+    "layer_count": 16,
+    "oci_config_created": "2026-12-24T13:00:09.061915798Z",
+    "oci_config_digest": "sha256:c05c9703deed4fcfa1453e0279a20ac126cf24bd183588845d14b156fabe36bd",
+    "platform": "linux/amd64",
+    "repo_tags": [
+      "opensmith-postgres:0.1.1-public"
+    ],
+    "role": "postgres",
+    "sbom": {
+      "bytes": 90340,
+      "canonical_sha256": "c319ca4e373721214818afa6c07e81efd3014d35f0a98df4baef7d400fe5e889",
+      "component_count": 47,
+      "dependency_count": 48,
+      "format": "CycloneDX",
+      "metadata_timestamp": "2026-12-24T13:08:46+00:00",
+      "path": "release/v0.1.1/sbom/container-postgres.cdx.json",
+      "root_component_name": "/images/opensmith-postgres-0.1.1-public.tar",
+      "serial_number": "urn:uuid:4b9515b8-3518-4209-b2f1-66caab1f6328",
+      "sha256": "de03eb73782a75a5bf6f2fb7dab0926b8bf19187d566fbfc7478547f97f2f622",
+      "spec_version": "1.7",
+      "tool": "trivy",
+      "tool_version": "0.77.0",
+      "trivy_image_id": "sha256:c05c9703deed4fcfa1453e0279a20ac126cf24bd183588845d14b156fabe36bd",
+      "trivy_reference": "opensmith-postgres:0.1.1-public",
+      "trivy_repo_tag": "opensmith-postgres:0.1.1-public"
+    },
+    "tag": "opensmith-postgres:0.1.1-public",
+    "tar": {
+      "bytes": 121942016,
+      "distribution": "separate release asset; not stored in Git (supply with --tars-dir to verify tar hash/config digest)",
+      "filename": "opensmith-postgres-0.1.1-public.tar",
+      "sha256": "35875f456cd4d111e2437e7245fd4ea96dc7aefcb573996920b602adc4543add"
+    }
+  },
+  "product": "OpenSmith",
+  "release": "0.1.1",
+  "release_date": "2026-12-24",
+  "release_manifest_sha256": "bff275e84fc984a2efd3f906ff6c0fa6e5cabbd5013942c00943358a5b7731e6",
+  "role": "postgres",
+  "schema": "opensmith-image-descriptor/1"
+}

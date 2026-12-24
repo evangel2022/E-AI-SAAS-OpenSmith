@@ -1,0 +1,18 @@
+# OpenSmith backend test / development dependencies.
+# Install with:  pip install -r requirements-dev.txt
+# The production image only installs requirements.txt (these are NOT shipped).
+-r requirements.txt
+
+pytest==9.2.0
+httpx==0.29.0
+opentelemetry-sdk==1.46.2
+opentelemetry-exporter-otlp-proto-http==1.46.2
+
+# Transitive test pins (resolved with Python 3.12).
+certifi==2026.11.20
+httpcore==1.0.9
+opentelemetry-exporter-http-transport==0.67b2
+opentelemetry-exporter-otlp-common==0.67b2
+opentelemetry-exporter-otlp-proto-common==1.46.2
+opentelemetry-semantic-conventions==0.67b2
+requests==2.34.2

@@ -1,0 +1,19 @@
+{
+  "name": "opensmith-example-agent-demo",
+  "version": "0.1.1",
+  "private": true,
+  "description": "Simulated support-agent demo for the OpenSmith TypeScript SDK",
+  "type": "module",
+  "scripts": {
+    "demo": "tsx agent-demo.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "opensmith-sdk": "file:../../sdks/typescript"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

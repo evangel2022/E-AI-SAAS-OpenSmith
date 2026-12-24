@@ -1,0 +1,89 @@
+{
+  "price_version": "opensmith-reference-2025-05-v1",
+  "currency": "USD",
+  "source_url": "https://openai.com/api/pricing/",
+  "source_date": "2025-05-20",
+  "effective_date": "2025-05-20",
+  "retrieved_at": "2026-12-24",
+  "price_source": "OpenSmith bundled reference rates — not a vendor bill",
+  "basis": "reported tokens × bundled reference unit prices; estimate only",
+  "units": "USD per 1,000,000 tokens",
+  "local_inference_note": "Entries with cost_type LOCAL_INFERENCE describe local Ollama models executed on the operator's own hardware. They are NOT cloud-priced and NOT billed by a cloud provider; estimated_cost is null (never $0). Price fields are intentionally omitted for these entries.",
+  "disclaimer": "These are bundled reference estimates for OpenAI's commonly published standard-tier API list prices, captured for the OpenSmith v0.1.0 release. They are not a vendor bill, are not a quote, and may be out of date or differ by region, tier, batch/flex/priority service, or cached/batch discounts. Always consult the provider for actual billing. The provider 'mock' entry is a synthetic demo rate for OpenSmith's bundled mock example and is not a real provider price.",
+  "models": [
+    {
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "input_price_per_million": 0.15,
+      "output_price_per_million": 0.6,
+      "cached_input_price_per_million": 0.075,
+      "price_source": "OpenAI published standard-tier API list price (reference; not a vendor bill)",
+      "source_url": "https://openai.com/api/pricing/"
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4o",
+      "input_price_per_million": 2.5,
+      "output_price_per_million": 10.0,
+      "cached_input_price_per_million": 1.25,
+      "price_source": "OpenAI published standard-tier API list price (reference; not a vendor bill)",
+      "source_url": "https://openai.com/api/pricing/"
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4.1",
+      "input_price_per_million": 2.0,
+      "output_price_per_million": 8.0,
+      "cached_input_price_per_million": 0.5,
+      "price_source": "OpenAI published standard-tier API list price (reference; not a vendor bill)",
+      "source_url": "https://openai.com/api/pricing/"
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4.1-mini",
+      "input_price_per_million": 0.4,
+      "output_price_per_million": 1.6,
+      "cached_input_price_per_million": 0.1,
+      "price_source": "OpenAI published standard-tier API list price (reference; not a vendor bill)",
+      "source_url": "https://openai.com/api/pricing/"
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4.1-nano",
+      "input_price_per_million": 0.1,
+      "output_price_per_million": 0.4,
+      "cached_input_price_per_million": 0.025,
+      "price_source": "OpenAI published standard-tier API list price (reference; not a vendor bill)",
+      "source_url": "https://openai.com/api/pricing/"
+    },
+    {
+      "provider": "mock",
+      "model": "mock-llm-v1",
+      "input_price_per_million": 1.0,
+      "output_price_per_million": 2.0,
+      "cached_input_price_per_million": 0.5,
+      "price_source": "Synthetic demo rate for OpenSmith's bundled mock example — not a real provider price",
+      "source_url": null
+    },
+    {
+      "provider": "ollama",
+      "model": "qwen2.5:7b",
+      "cost_type": "LOCAL_INFERENCE",
+      "local": true,
+      "currency": "N/A",
+      "price_source": "Local Ollama inference — no cloud provider bill",
+      "source_url": null,
+      "billing_note": "LOCAL_INFERENCE — no cloud provider bill. No token price is applied; estimated_cost is null (never $0). Local hardware, electricity and operator time are not metered by OpenSmith."
+    },
+    {
+      "provider": "ollama",
+      "model": "llama3.1:8b",
+      "cost_type": "LOCAL_INFERENCE",
+      "local": true,
+      "currency": "N/A",
+      "price_source": "Local Ollama inference — no cloud provider bill",
+      "source_url": null,
+      "billing_note": "LOCAL_INFERENCE — no cloud provider bill. No token price is applied; estimated_cost is null (never $0). Local hardware, electricity and operator time are not metered by OpenSmith."
+    }
+  ]
+}

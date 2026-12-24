@@ -1,0 +1,130 @@
+name: ${COMPOSE_PROJECT_NAME:-opensmith}
+
+x-backend-env: &backend-env
+  OPENSMITH_ENV: ${OPENSMITH_ENV:-production}
+  OPENSMITH_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-opensmith}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-opensmith}
+  OPENSMITH_SECRET_KEY: ${OPENSMITH_SECRET_KEY:?Set OPENSMITH_SECRET_KEY in .env}
+  OPENSMITH_COOKIE_SECURE: ${OPENSMITH_COOKIE_SECURE:-false}
+  OPENSMITH_WORKER_CONCURRENCY: ${OPENSMITH_WORKER_CONCURRENCY:-8}
+  OPENSMITH_WORKER_POLL_INTERVAL: ${OPENSMITH_WORKER_POLL_INTERVAL:-0.5}
+  OPENSMITH_JOB_LEASE_SECONDS: ${OPENSMITH_JOB_LEASE_SECONDS:-60}
+  OPENSMITH_JOB_MAX_ATTEMPTS: ${OPENSMITH_JOB_MAX_ATTEMPTS:-8}
+  OPENSMITH_RUN_TIMEOUT_SECONDS: ${OPENSMITH_RUN_TIMEOUT_SECONDS:-86400}
+  OPENSMITH_RETENTION_SCAN_SECONDS: ${OPENSMITH_RETENTION_SCAN_SECONDS:-300}
+  OPENSMITH_JOB_RETENTION_HOURS: ${OPENSMITH_JOB_RETENTION_HOURS:-24}
+  OPENSMITH_MAX_PAYLOAD_BYTES: ${OPENSMITH_MAX_PAYLOAD_BYTES:-262144}
+  OPENSMITH_MAX_BATCH_BYTES: ${OPENSMITH_MAX_BATCH_BYTES:-1048576}
+  OPENSMITH_MAX_BATCH_EVENTS: ${OPENSMITH_MAX_BATCH_EVENTS:-500}
+  OPENSMITH_MAX_STRING_CHARS: ${OPENSMITH_MAX_STRING_CHARS:-65536}
+  OPENSMITH_OTLP_MAX_BODY_BYTES: ${OPENSMITH_OTLP_MAX_BODY_BYTES:-4194304}
+  OPENSMITH_WORKER_HEARTBEAT_STALE_SECONDS: ${OPENSMITH_WORKER_HEARTBEAT_STALE_SECONDS:-30}
+  OPENSMITH_TRUST_PROXY_HEADERS: ${OPENSMITH_TRUST_PROXY_HEADERS:-true}
+  OPENSMITH_RATE_LIMIT_INGEST_PER_MINUTE: ${OPENSMITH_RATE_LIMIT_INGEST_PER_MINUTE:-6000}
+  OPENSMITH_RATE_LIMIT_OTLP_PER_MINUTE: ${OPENSMITH_RATE_LIMIT_OTLP_PER_MINUTE:-1200}
+  OPENSMITH_RATE_LIMIT_FEEDBACK_PER_MINUTE: ${OPENSMITH_RATE_LIMIT_FEEDBACK_PER_MINUTE:-600}
+  OPENSMITH_RATE_LIMIT_QUERY_PER_MINUTE: ${OPENSMITH_RATE_LIMIT_QUERY_PER_MINUTE:-1200}
+  OPENSMITH_RATE_LIMIT_EXPORT_PER_MINUTE: ${OPENSMITH_RATE_LIMIT_EXPORT_PER_MINUTE:-60}
+  OPENSMITH_THREADPOOL_TOKENS: ${OPENSMITH_THREADPOOL_TOKENS:-200}
+  OPENSMITH_REDACT_KEYS: ${OPENSMITH_REDACT_KEYS:-}
+  OPENSMITH_PRICES_PATH: ${OPENSMITH_PRICES_PATH:-}
+
+services:
+  postgres:
+    # v0.1.1 public-release hardening: patched Alpine busybox + gosu replaced
+    # by an su-exec shim (no Go stdlib gosu binary). Built locally; no registry
+    # publication. Base pinned in deploy/postgres/Dockerfile.
+    image: opensmith-postgres:0.1.1-public
+    build:
+      context: ./deploy
+      dockerfile: postgres/Dockerfile
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-opensmith}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-opensmith}
+    ports:
+      - "127.0.0.1:${OPENSMITH_POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - opensmith_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    networks:
+      - opensmith
+
+  api:
+    build:
+      context: ./backend
+    image: opensmith-api:0.1.1-public
+    restart: unless-stopped
+    init: true
+    environment: *backend-env
+    ports:
+      - "127.0.0.1:${OPENSMITH_API_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      - opensmith
+
+  worker:
+    build:
+      context: ./backend
+    image: opensmith-api:0.1.1-public
+    restart: unless-stopped
+    init: true
+    entrypoint: ["python", "-m", "app.worker"]
+    environment: *backend-env
+    depends_on:
+      api:
+        condition: service_healthy
+    stop_grace_period: 25s
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.worker", "--check"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    networks:
+      - opensmith
+
+  web:
+    build:
+      context: ./frontend
+    image: opensmith-web:0.1.1-public
+    restart: unless-stopped
+    ports:
+      - "${OPENSMITH_WEB_BIND:-0.0.0.0}:${OPENSMITH_WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    networks:
+      - opensmith
+
+volumes:
+  opensmith_pgdata:
+    name: ${OPENSMITH_PG_VOLUME:-opensmith_pgdata}
+
+networks:
+  opensmith:
+    name: ${OPENSMITH_NETWORK:-opensmith_net}
+    driver: bridge

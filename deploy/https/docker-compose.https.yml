@@ -1,0 +1,108 @@
+# OpenSmith — production HTTPS overlay: Caddy automatic ACME + TLS termination.
+#
+# Usage (from the repository root):
+#   # 1) add the HTTPS variables from deploy/https/https.env.example to your
+#   #    untracked .env (or export them), including the real domain + ACME email
+#   # 2) validate the rendered config:
+#   docker compose -f docker-compose.yml -f deploy/https/docker-compose.https.yml config --quiet
+#   # 3) start (builds api/web if their images are missing; use --no-build to
+#   #    reuse the v0.1.1 images already present):
+#   docker compose -f docker-compose.yml -f deploy/https/docker-compose.https.yml up -d
+#   # 4) verify against the real domain (system trust, no -k):
+#   tests/qa/.venv/Scripts/python.exe tests/public-release/https/verify_https.py public \
+#       --base-url https://<your-domain> --http-url http://<your-domain> \
+#       --admin-email <admin> --admin-password <password>
+#
+# Optional:
+#   OPENSMITH_CADDY_IMAGE   Caddy image (default caddy:2.11.9-alpine). Mirror /
+#                           digest-pinned alternative:
+#                           public.ecr.aws/docker/library/caddy:2.11.9-alpine@sha256:...
+#   OPENSMITH_HTTPS_BIND    host bind address (default 0.0.0.0; use 127.0.0.1
+#                           only for a local/non-public test with a hosts entry)
+#   OPENSMITH_HTTPS_HTTP_PORT / OPENSMITH_HTTPS_HTTPS_PORT
+#                           host ports (default 80/443). Keep 80/443 in
+#                           production: Caddy's automatic redirect targets the
+#                           standard HTTPS port. Non-standard ports are for the
+#                           local validation harness only.
+#   OPENSMITH_HTTPS_API_UPSTREAM / OPENSMITH_HTTPS_WEB_UPSTREAM
+#                           upstream overrides for the edge (defaults api:8000,
+#                           web:80); used by the local header-echo probe.
+#   OPENSMITH_CADDY_DATA_VOLUME / OPENSMITH_CADDY_CONFIG_VOLUME
+#                           named volume names (defaults opensmith_caddy_data /
+#                           opensmith_caddy_config; override to isolate tests).
+#
+# What this overlay changes (and nothing else):
+#   * api / worker: OPENSMITH_COOKIE_SECURE=true (session + CSRF cookies carry
+#     `Secure`; the API also emits HSTS when cookie_secure) and
+#     OPENSMITH_TRUST_PROXY_HEADERS=true (the edge overwrites X-Real-IP and
+#     sets X-Forwarded-Proto: https; API and PostgreSQL stay loopback-only).
+#   * web: host port publishing is removed (!reset []), so the only external
+#     entry point is Caddy. The SPA is still reachable inside the Compose
+#     network at web:80 for Caddy. api/postgres bindings are unchanged
+#     (127.0.0.1 only).
+#   * caddy: Caddy 2.11.9 on 80/443 (HTTP->HTTPS redirect + ACME HTTP-01 and
+#     TLS-ALPN-01 + HTTPS), Caddyfile from deploy/https/Caddyfile, persistent
+#     ACME account/certificate volume, loopback-only admin API on :2019.
+#     Certificate issuance/renewal happens in-process; nothing is written to
+#     the host except the named Docker volumes.
+#
+# Fail-closed: if Caddyfile/env is invalid the caddy container exits non-zero;
+# if no certificate can be issued the HTTPS listener has no certificate (TLS
+# handshake fails) and nothing falls back to plaintext. There is no self-signed
+# certificate in this overlay; deploy/tls/ remains the local self-signed test
+# harness and must not be used as a substitute for real-domain validation.
+services:
+  api:
+    environment:
+      OPENSMITH_COOKIE_SECURE: "true"
+      OPENSMITH_TRUST_PROXY_HEADERS: "true"
+  worker:
+    environment:
+      OPENSMITH_COOKIE_SECURE: "true"
+      OPENSMITH_TRUST_PROXY_HEADERS: "true"
+  web:
+    ports: !reset []
+  caddy:
+    image: ${OPENSMITH_CADDY_IMAGE:-caddy:2.11.9-alpine}
+    restart: unless-stopped
+    init: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    ports:
+      - "${OPENSMITH_HTTPS_BIND:-0.0.0.0}:${OPENSMITH_HTTPS_HTTP_PORT:-80}:80"
+      - "${OPENSMITH_HTTPS_BIND:-0.0.0.0}:${OPENSMITH_HTTPS_HTTPS_PORT:-443}:443"
+    environment:
+      OPENSMITH_SITE_ADDRESS: ${OPENSMITH_SITE_ADDRESS:?Set OPENSMITH_SITE_ADDRESS to the public DNS name in .env}
+      OPENSMITH_ACME_EMAIL: ${OPENSMITH_ACME_EMAIL:?Set OPENSMITH_ACME_EMAIL to the ACME contact email in .env}
+      OPENSMITH_ACME_CA: ${OPENSMITH_ACME_CA:-https://acme-v02.api.letsencrypt.org/directory}
+      OPENSMITH_HTTP_PORT: "80"
+      OPENSMITH_HTTPS_PORT: "443"
+      OPENSMITH_PUBLIC_HTTPS_PORT: ${OPENSMITH_HTTPS_HTTPS_PORT:-443}
+      OPENSMITH_API_UPSTREAM: ${OPENSMITH_HTTPS_API_UPSTREAM:-api:8000}
+      OPENSMITH_WEB_UPSTREAM: ${OPENSMITH_HTTPS_WEB_UPSTREAM:-web:80}
+    volumes:
+      - ./deploy/https/Caddyfile:/etc/caddy/Caddyfile:ro
+      - opensmith_caddy_data:/data
+      - opensmith_caddy_config:/config
+    healthcheck:
+      # Liveness only: the loopback admin API answers while Caddy is running.
+      # Public HTTPS health is checked from outside with verify_https.py.
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:2019/config/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    stop_grace_period: 30s
+    networks:
+      - opensmith
+
+volumes:
+  opensmith_caddy_data:
+    name: ${OPENSMITH_CADDY_DATA_VOLUME:-opensmith_caddy_data}
+  opensmith_caddy_config:
+    name: ${OPENSMITH_CADDY_CONFIG_VOLUME:-opensmith_caddy_config}

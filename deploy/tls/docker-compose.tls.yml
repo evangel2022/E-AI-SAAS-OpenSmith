@@ -1,0 +1,71 @@
+# OpenSmith v0.1.1 — local TLS termination override (self-signed test / reverse-proxy TLS).
+#
+# Usage (from the repository root):
+#   bash deploy/tls/generate-cert.sh
+#   OPENSMITH_COOKIE_SECURE=true \
+#   OPENSMITH_TLS_HTTP_PORT=80 OPENSMITH_TLS_HTTPS_PORT=443 \
+#   docker compose -f docker-compose.yml -f deploy/tls/docker-compose.tls.yml up -d
+#
+# Then browse to https://localhost/ (self-signed: the browser shows a warning
+# until you replace the cert with one from a real CA / domain).
+#
+# What this override changes (and nothing else):
+#   * tls: nginx TLS terminator on 80/443 (publishes HTTP redirect + HTTPS);
+#          certs are mounted read-only from ${OPENSMITH_TLS_CERTS_DIR} (default
+#          ./.tmp/tls-certs, ignored by git; NEVER commit a private key).
+#   * api/worker: OPENSMITH_COOKIE_SECURE=true -> session + CSRF cookies carry
+#          `Secure`; API responses also carry HSTS. OPENSMITH_TRUST_PROXY_HEADERS
+#          is pinned true because the API is only reachable via loopback and the
+#          TLS terminator; the terminator overwrites X-Real-IP / X-Forwarded-Proto.
+#   * web: host port publishing is removed (!reset) so the only external entry
+#          point is the TLS terminator. The SPA is still reachable inside the
+#          Compose network at web:80 for the terminator. (The Web container's
+#          healthcheck is internal and still works.)
+#
+# Network isolation is unchanged: api and postgres are still bound to
+# 127.0.0.1 only; the terminator joins the existing project network.
+#
+# Set OPENSMITH_TLS_BIND=127.0.0.1 for a loopback-only local test. Default
+# 0.0.0.0 is for a real reverse-proxy host (open 80/443 in the firewall).
+#
+# The tls container fails closed: if the certificate/key is missing, invalid, or
+# the config is bad, nginx exits non-zero and the container restarts; there is
+# no plain-HTTP fallback on the TLS port and no fallback proxy behind it.
+services:
+  api:
+    environment:
+      OPENSMITH_COOKIE_SECURE: "true"
+      OPENSMITH_TRUST_PROXY_HEADERS: "true"
+  worker:
+    environment:
+      OPENSMITH_COOKIE_SECURE: "true"
+      OPENSMITH_TRUST_PROXY_HEADERS: "true"
+  web:
+    ports: !reset []
+  tls:
+    image: nginx:1.29-alpine
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    ports:
+      - "${OPENSMITH_TLS_BIND:-0.0.0.0}:${OPENSMITH_TLS_HTTP_PORT:-80}:80"
+      - "${OPENSMITH_TLS_BIND:-0.0.0.0}:${OPENSMITH_TLS_HTTPS_PORT:-443}:443"
+    environment:
+      OPENSMITH_TLS_HTTPS_PORT: ${OPENSMITH_TLS_HTTPS_PORT:-443}
+      OPENSMITH_TLS_API_UPSTREAM: ${OPENSMITH_TLS_API_UPSTREAM:-api:8000}
+    volumes:
+      - ./deploy/tls/nginx-tls.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ${OPENSMITH_TLS_CERTS_DIR:-./.tmp/tls-certs}:/etc/nginx/tls:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --no-check-certificate -O /dev/null https://127.0.0.1/tls-healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5s
+    networks:
+      - opensmith

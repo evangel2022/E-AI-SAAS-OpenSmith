@@ -1,0 +1,222 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="heroTitle heroDesc">
+  <title id="heroTitle">OpenSmith — Observe, Trace, Analyze, Feedback, Govern</title>
+  <desc id="heroDesc">OpenSmith is self-hosted observability for LLM and agent runs. See what your agents did and understand every step through traces, analytics, feedback and governance visibility.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#070d19"/>
+      <stop offset="0.52" stop-color="#0b1527"/>
+      <stop offset="1" stop-color="#081221"/>
+    </linearGradient>
+    <radialGradient id="glowGreen" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1010 60) rotate(135) scale(460 360)">
+      <stop offset="0" stop-color="#10b981" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowBlue" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(200 540) rotate(-45) scale(520 340)">
+      <stop offset="0" stop-color="#3b82f6" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="logoGrad" x1="64" y1="40" x2="104" y2="84" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5eead4"/>
+      <stop offset="0.5" stop-color="#10b981"/>
+      <stop offset="1" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="headlineGrad" x1="64" y1="250" x2="590" y2="290" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5eead4"/>
+      <stop offset="0.55" stop-color="#34d399"/>
+      <stop offset="1" stop-color="#60a5fa"/>
+    </linearGradient>
+    <linearGradient id="panelGrad" x1="672" y1="78" x2="1138" y2="482" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#101e34" stop-opacity="0.96"/>
+      <stop offset="1" stop-color="#0a1425" stop-opacity="0.97"/>
+    </linearGradient>
+    <linearGradient id="rowSuccess" x1="836" y1="0" x2="1060" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#10b981"/>
+      <stop offset="1" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="rowLlm" x1="960" y1="0" x2="1092" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="rowFail" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fb7185"/>
+      <stop offset="1" stop-color="#f43f5e"/>
+    </linearGradient>
+    <linearGradient id="pillGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16273f"/>
+      <stop offset="1" stop-color="#0f1c31"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#7dd3fc" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <filter id="panelShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="22" stdDeviation="26" flood-color="#020617" flood-opacity="0.62"/>
+    </filter>
+    <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="chipShadow" x="-20%" y="-30%" width="140%" height="180%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#020617" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="560" rx="22" fill="url(#bg)"/>
+  <rect width="1200" height="560" rx="22" fill="url(#grid)"/>
+  <rect width="1200" height="560" rx="22" fill="url(#glowGreen)"/>
+  <rect width="1200" height="560" rx="22" fill="url(#glowBlue)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="558.5" rx="21.5" fill="none" stroke="#1e3a5f" stroke-opacity="0.75" stroke-width="1.5"/>
+
+  <!-- Decorative trace constellation -->
+  <g opacity="0.55">
+    <path d="M 586 112 C 640 112, 630 174, 676 174" fill="none" stroke="#34d399" stroke-width="1.4" stroke-dasharray="4 6"/>
+    <circle cx="586" cy="112" r="4" fill="#34d399"/>
+    <circle cx="586" cy="112" r="9" fill="none" stroke="#34d399" stroke-opacity="0.35"/>
+    <path d="M 606 452 C 632 452, 640 500, 680 500" fill="none" stroke="#60a5fa" stroke-width="1.4" stroke-dasharray="4 6"/>
+    <circle cx="606" cy="452" r="4" fill="#60a5fa"/>
+    <circle cx="606" cy="452" r="9" fill="none" stroke="#60a5fa" stroke-opacity="0.35"/>
+    <circle cx="1148" cy="126" r="3" fill="#5eead4" opacity="0.7"/>
+    <circle cx="1160" cy="154" r="2" fill="#5eead4" opacity="0.45"/>
+    <circle cx="1152" cy="438" r="3" fill="#60a5fa" opacity="0.55"/>
+  </g>
+
+  <!-- Brand -->
+  <g>
+    <rect x="64" y="42" width="44" height="44" rx="13" fill="#0c1a2e" stroke="#1e3a5f" stroke-width="1.2"/>
+    <path d="M 86 50 L 101 58.5 L 101 69.5 L 86 78 L 71 69.5 L 71 58.5 Z" fill="none" stroke="url(#logoGrad)" stroke-width="2.4" stroke-linejoin="round"/>
+    <circle cx="86" cy="54.5" r="3.4" fill="#5eead4"/>
+    <circle cx="78.5" cy="68" r="3" fill="#34d399"/>
+    <circle cx="93.5" cy="68" r="3" fill="#60a5fa"/>
+    <path d="M 86 58 L 78.5 65 M 86 58 L 93.5 65 M 78.5 68 L 93.5 68" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" opacity="0.85"/>
+    <text x="122" y="72" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="31" font-weight="700" fill="#f8fafc" letter-spacing="-0.6">OpenSmith</text>
+    <rect x="286" y="50" width="154" height="27" rx="13.5" fill="#0d2a27" stroke="#10b981" stroke-opacity="0.45"/>
+    <circle cx="301" cy="63.5" r="3.5" fill="#34d399"/>
+    <text x="312" y="68" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#a7f3d0">v0.1.1 · Hardened RC</text>
+  </g>
+
+  <!-- Headline -->
+  <text x="64" y="164" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#5eead4" letter-spacing="2.8">OBSERVE · TRACE · ANALYZE · FEEDBACK · GOVERN</text>
+  <text x="64" y="230" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="52" font-weight="700" fill="#f8fafc" letter-spacing="-1.6">See what your agents did.</text>
+  <text x="64" y="292" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="52" font-weight="700" fill="url(#headlineGrad)" letter-spacing="-1.6">Understand every step.</text>
+
+  <text x="64" y="342" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" fill="#a9bbd0">Self-hosted observability for LLM and agent runs. Follow the whole run tree,</text>
+  <text x="64" y="367" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" fill="#a9bbd0">inspect inputs, outputs and errors, read tokens, latency and cost, and close</text>
+  <text x="64" y="392" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" fill="#a9bbd0">the loop with feedback — without sending your traces to a vendor cloud.</text>
+
+  <!-- Capability pills -->
+  <g filter="url(#chipShadow)" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600">
+    <rect x="64" y="424" width="86" height="34" rx="17" fill="url(#pillGrad)" stroke="#10b981" stroke-opacity="0.55"/>
+    <text x="107" y="446" fill="#a7f3d0" text-anchor="middle">Observe</text>
+    <rect x="160" y="424" width="70" height="34" rx="17" fill="url(#pillGrad)" stroke="#10b981" stroke-opacity="0.4"/>
+    <text x="195" y="446" fill="#d1fae5" text-anchor="middle">Trace</text>
+    <rect x="240" y="424" width="82" height="34" rx="17" fill="url(#pillGrad)" stroke="#38bdf8" stroke-opacity="0.45"/>
+    <text x="281" y="446" fill="#bae6fd" text-anchor="middle">Analyze</text>
+    <rect x="332" y="424" width="90" height="34" rx="17" fill="url(#pillGrad)" stroke="#818cf8" stroke-opacity="0.5"/>
+    <text x="377" y="446" fill="#c7d2fe" text-anchor="middle">Feedback</text>
+    <rect x="432" y="424" width="82" height="34" rx="17" fill="url(#pillGrad)" stroke="#f59e0b" stroke-opacity="0.45"/>
+    <text x="473" y="446" fill="#fde68a" text-anchor="middle">Govern</text>
+  </g>
+
+  <!-- Footer meta -->
+  <g font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#8496ad">
+    <text x="64" y="516">Apache-2.0</text>
+    <circle cx="142" cy="511.5" r="2" fill="#3b5470"/>
+    <text x="154" y="516">Self-hosted</text>
+    <circle cx="236" cy="511.5" r="2" fill="#3b5470"/>
+    <text x="248" y="516">Docker Compose + PostgreSQL</text>
+    <text x="1136" y="516" text-anchor="end" fill="#a9bbd0">Designed &amp; built by Lei Meng</text>
+  </g>
+
+  <!-- Trace panel -->
+  <g filter="url(#panelShadow)">
+    <rect x="672" y="76" width="466" height="410" rx="20" fill="url(#panelGrad)" stroke="#1e3a5f" stroke-width="1.4"/>
+    <rect x="672" y="76" width="466" height="72" rx="20" fill="#0e1c31" fill-opacity="0.7"/>
+    <path d="M 672 148 L 1138 148" stroke="#1e3a5f" stroke-width="1"/>
+  </g>
+  <g font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif">
+    <text x="696" y="104" font-size="10.5" font-weight="700" fill="#5eead4" letter-spacing="1.7">TRACE · LIVE EXAMPLE</text>
+    <text x="696" y="130" font-size="20" font-weight="700" fill="#f1f5f9" letter-spacing="-0.3">support-agent</text>
+    <rect x="996" y="110" width="116" height="26" rx="13" fill="#0d2a27" stroke="#10b981" stroke-opacity="0.5"/>
+    <circle cx="1010" cy="123" r="3.2" fill="#34d399"/>
+    <text x="1020" y="127" font-size="12" font-weight="600" fill="#a7f3d0">succeeded</text>
+
+    <!-- Run waterfall rows -->
+    <g font-size="12.5">
+      <!-- row 1 root -->
+      <rect x="690" y="168" width="430" height="30" rx="7" fill="#10b981" fill-opacity="0.07" stroke="#10b981" stroke-opacity="0.18"/>
+      <path d="M 704 183 l 6 4 l -6 4 z" fill="#34d399" transform="translate(-2 0)"/>
+      <text x="716" y="187" font-weight="600" fill="#e2e8f0">support-agent</text>
+      <text x="812" y="187" fill="#6f86a2" font-size="10.5">agent</text>
+      <rect x="844" y="180" width="204" height="6" rx="3" fill="#10b981" fill-opacity="0.16"/>
+      <rect x="844" y="180" width="204" height="6" rx="3" fill="url(#rowSuccess)"/>
+      <text x="1112" y="187" font-family="'Cascadia Code', Consolas, monospace" font-size="10.5" fill="#9fb3c8" text-anchor="end">5.00s</text>
+
+      <!-- row 2 retriever -->
+      <path d="M 716 200 L 716 223" stroke="#2b425f" stroke-width="1.2"/>
+      <rect x="702" y="201" width="404" height="26" rx="6" fill="#0c1a2f"/>
+      <path d="M 722 210 l 5 4 l -5 4 z" fill="#2dd4bf"/>
+      <text x="735" y="218" fill="#cbd5e1">retrieve.policy</text>
+      <text x="818" y="218" fill="#6f86a2" font-size="10.5">retriever</text>
+      <rect x="864" y="211" width="12" height="6" rx="3" fill="#2dd4bf"/>
+      <text x="1112" y="218" font-family="'Cascadia Code', Consolas, monospace" font-size="10.5" fill="#9fb3c8" text-anchor="end">30ms</text>
+
+      <!-- row 3 tool -->
+      <rect x="702" y="231" width="404" height="26" rx="6" fill="#0c1a2f"/>
+      <path d="M 722 240 l 5 4 l -5 4 z" fill="#fbbf24"/>
+      <text x="735" y="248" fill="#cbd5e1">lookup_order</text>
+      <text x="818" y="248" fill="#6f86a2" font-size="10.5">tool</text>
+      <rect x="882" y="241" width="16" height="6" rx="3" fill="#fbbf24"/>
+      <text x="1112" y="248" font-family="'Cascadia Code', Consolas, monospace" font-size="10.5" fill="#9fb3c8" text-anchor="end">40ms</text>
+
+      <!-- row 4 failed tool -->
+      <rect x="702" y="261" width="404" height="26" rx="6" fill="#221420" stroke="#fb7185" stroke-opacity="0.32"/>
+      <path d="M 722 270 l 5 4 l -5 4 z" fill="#fb7185"/>
+      <text x="735" y="278" fill="#fecdd3">ticket_history</text>
+      <text x="818" y="278" fill="#a88593" font-size="10.5">tool</text>
+      <rect x="898" y="271" width="18" height="6" rx="3" fill="url(#rowFail)"/>
+      <text x="1112" y="278" font-family="'Cascadia Code', Consolas, monospace" font-size="10.5" fill="#fda4af" text-anchor="end">failed</text>
+
+      <!-- row 5 llm -->
+      <rect x="702" y="291" width="404" height="26" rx="6" fill="#0c1a2f"/>
+      <path d="M 722 300 l 5 4 l -5 4 z" fill="#818cf8"/>
+      <text x="735" y="308" fill="#cbd5e1">llm.draft_reply</text>
+      <text x="818" y="308" fill="#6f86a2" font-size="10.5">llm</text>
+      <rect x="954" y="301" width="104" height="6" rx="3" fill="url(#rowLlm)"/>
+      <text x="1112" y="308" font-family="'Cascadia Code', Consolas, monospace" font-size="10.5" fill="#9fb3c8" text-anchor="end">1.20s</text>
+    </g>
+
+    <path d="M 696 334 L 1114 334" stroke="#1e3a5f" stroke-width="1" stroke-dasharray="2 5"/>
+
+    <!-- Mini metrics -->
+    <g>
+      <rect x="696" y="350" width="132" height="62" rx="11" fill="#0b1729" stroke="#1e3a5f"/>
+      <text x="710" y="369" font-size="10" font-weight="600" fill="#7f93ad" letter-spacing="0.8">TOKENS</text>
+      <text x="710" y="390" font-size="21" font-weight="700" fill="#f1f5f9">2.6K</text>
+      <text x="710" y="404" font-size="9.5" fill="#6f86a2">2.1K in · 500 out</text>
+
+      <rect x="840" y="350" width="132" height="62" rx="11" fill="#0b1729" stroke="#1e3a5f"/>
+      <text x="854" y="371" font-size="10" font-weight="600" fill="#7f93ad" letter-spacing="0.8">COST ESTIMATE</text>
+      <text x="854" y="396" font-size="21" font-weight="700" fill="#f1f5f9">$0.0046</text>
+
+      <rect x="984" y="350" width="130" height="62" rx="11" fill="#0b1729" stroke="#1e3a5f"/>
+      <text x="998" y="371" font-size="10" font-weight="600" fill="#7f93ad" letter-spacing="0.8">FEEDBACK</text>
+      <text x="998" y="396" font-size="16.5" font-weight="700" fill="#a7f3d0">quality +1</text>
+      <circle cx="1098" cy="391" r="6" fill="#10b981" fill-opacity="0.2"/>
+      <path d="M 1095 391 l 2.4 2.4 l 4 -4.6" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <text x="696" y="446" font-size="11.5" fill="#7f93ad">One trace · five runs · handled tool failure · feedback attached to the root run</text>
+    <rect x="696" y="460" width="418" height="1" fill="#1e3a5f"/>
+    <circle cx="703" cy="468" r="2.4" fill="#34d399"/>
+    <text x="712" y="472" font-size="10.5" fill="#6f86a2">Illustrative visual · real console screenshots below use synthetic DEMO data</text>
+  </g>
+
+  <!-- Tiny sparkle nodes on the panel edge -->
+  <g filter="url(#softGlow)">
+    <circle cx="672" cy="212" r="4" fill="#34d399"/>
+    <circle cx="1138" cy="326" r="4" fill="#60a5fa"/>
+  </g>
+</svg>

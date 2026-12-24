@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+.git
+.gitignore
+.vite
+*.log
+README.md
+.DS_Store

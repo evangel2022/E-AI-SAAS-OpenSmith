@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480" role="img" aria-labelledby="wfTitle wfDesc">
+  <title id="wfTitle">OpenSmith workflow — from agent call to evidence</title>
+  <desc id="wfDesc">A four-step workflow diagram: an agent instrumented with the Python or TypeScript SDK or OTLP sends runs and feedback to the OpenSmith API; the API validates, redacts and durably enqueues a job in PostgreSQL and returns 202; the Worker persists runs, traces, threads and feedback and recomputes aggregates; the Web console reads the API to show traces, analytics and feedback.</desc>
+  <defs>
+    <linearGradient id="wbg" x1="0" y1="0" x2="1200" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#070d19"/>
+      <stop offset="0.5" stop-color="#0b1527"/>
+      <stop offset="1" stop-color="#081221"/>
+    </linearGradient>
+    <radialGradient id="wglow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(140 40) rotate(45) scale(500 280)">
+      <stop offset="0" stop-color="#10b981" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="wglow2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1090 440) rotate(-135) scale(440 260)">
+      <stop offset="0" stop-color="#3b82f6" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wcard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#11213a"/>
+      <stop offset="1" stop-color="#0b1629"/>
+    </linearGradient>
+    <linearGradient id="warrow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#10b981"/>
+      <stop offset="1" stop-color="#60a5fa"/>
+    </linearGradient>
+    <pattern id="wgrid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#7dd3fc" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+    <filter id="wshadow" x="-15%" y="-20%" width="130%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#020617" flood-opacity="0.55"/>
+    </filter>
+    <filter id="wchip" x="-20%" y="-30%" width="140%" height="180%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#020617" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="480" rx="22" fill="url(#wbg)"/>
+  <rect width="1200" height="480" rx="22" fill="url(#wgrid)"/>
+  <rect width="1200" height="480" rx="22" fill="url(#wglow)"/>
+  <rect width="1200" height="480" rx="22" fill="url(#wglow2)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="478.5" rx="21.5" fill="none" stroke="#1e3a5f" stroke-opacity="0.75" stroke-width="1.5"/>
+
+  <g font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif">
+    <text x="56" y="54" font-size="12" font-weight="700" fill="#5eead4" letter-spacing="2.4">HOW IT WORKS · WORKFLOW DIAGRAM</text>
+    <text x="56" y="92" font-size="31" font-weight="700" fill="#f8fafc" letter-spacing="-0.7">From agent call to evidence.</text>
+    <text x="1144" y="86" font-size="13.5" fill="#93a6be" text-anchor="end">One durable path: instrument → ingest → process → explore</text>
+    <text x="1144" y="106" font-size="12" fill="#6f86a2" text-anchor="end">202 Accepted means durably queued; the Worker materializes it moments later.</text>
+  </g>
+
+  <!-- Connector arrows between cards -->
+  <g>
+    <path d="M 306 212 L 326 212" stroke="url(#warrow)" stroke-width="2" stroke-linecap="round"/>
+    <path d="M 320 206 L 327 212 L 320 218" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 582 212 L 602 212" stroke="url(#warrow)" stroke-width="2" stroke-linecap="round"/>
+    <path d="M 596 206 L 603 212 L 596 218" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 858 212 L 878 212" stroke="url(#warrow)" stroke-width="2" stroke-linecap="round"/>
+    <path d="M 872 206 L 879 212 L 872 218" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Card 01 -->
+  <g filter="url(#wshadow)">
+    <rect x="56" y="132" width="248" height="186" rx="16" fill="url(#wcard)" stroke="#1e3a5f" stroke-width="1.3"/>
+  </g>
+  <g font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif">
+    <rect x="74" y="150" width="34" height="24" rx="7" fill="#0d2a27" stroke="#10b981" stroke-opacity="0.45"/>
+    <text x="91" y="166" font-size="11.5" font-weight="700" fill="#5eead4" text-anchor="middle">01</text>
+    <text x="120" y="168" font-size="18" font-weight="700" fill="#f1f5f9">Instrument</text>
+    <text x="74" y="202" font-size="13" fill="#a9bbd0">Your agent executes.</text>
+    <text x="74" y="224" font-size="13" fill="#a9bbd0">Python / TypeScript SDK</text>
+    <text x="74" y="246" font-size="13" fill="#a9bbd0">or OpenTelemetry over OTLP/HTTP</text>
+    <text x="74" y="268" font-size="13" fill="#a9bbd0">reports runs, events and feedback.</text>
+    <rect x="74" y="284" width="96" height="22" rx="11" fill="#0d1f36" stroke="#38bdf8" stroke-opacity="0.4"/>
+    <text x="122" y="299" font-size="10.5" font-weight="600" fill="#bae6fd" text-anchor="middle">runs · batches</text>
+    <rect x="178" y="284" width="84" height="22" rx="11" fill="#0d1f36" stroke="#818cf8" stroke-opacity="0.4"/>
+    <text x="220" y="299" font-size="10.5" font-weight="600" fill="#c7d2fe" text-anchor="middle">feedback</text>
+  </g>
+
+  <!-- Card 02 -->
+  <g filter="url(#wshadow)">
+    <rect x="332" y="132" width="248" height="186" rx="16" fill="url(#wcard)" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="332" y="132" width="248" height="4" rx="2" fill="#10b981"/>
+  </g>
+  <g font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif">
+    <rect x="350" y="150" width="34" height="24" rx="7" fill="#0d2a27" stroke="#10b981" stroke-opacity="0.45"/>
+    <text x="367" y="166" font-size="11.5" font-weight="700" fill="#5eead4" text-anchor="middle">02</text>
+    <text x="396" y="168" font-size="18" font-weight="700" fill="#f1f5f9">Ingest &amp; queue</text>
+    <text x="350" y="202" font-size="13" fill="#a9bbd0">FastAPI authenticates the key,</text>
+    <text x="350" y="224" font-size="13" fill="#a9bbd0">redacts sensitive fields, applies</text>
+    <text x="350" y="246" font-size="13" fill="#a9bbd0">limits, and writes a durable job</text>
+    <text x="350" y="268" font-size="13" fill="#a9bbd0">in the same PostgreSQL transaction.</text>
+    <rect x="350" y="284" width="112" height="22" rx="11" fill="#0d2a27" stroke="#10b981" stroke-opacity="0.45"/>
+    <text x="406" y="299" font-size="10.5" font-weight="600" fill="#a7f3d0" text-anchor="middle">202 Accepted</text>
+    <text x="472" y="299" font-size="10.5" fill="#6f86a2">never inline</text>
+  </g>
+
+  <!-- Card 03 -->
+  <g filter="url(#wshadow)">
+    <rect x="608" y="132" width="248" height="186" rx="16" fill="url(#wcard)" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="608" y="132" width="248" height="4" rx="2" fill="#38bdf8"/>
+  </g>
+  <g font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif">
+    <rect x="626" y="150" width="34" height="24" rx="7" fill="#0c2338" stroke="#38bdf8" stroke-opacity="0.45"/>
+    <text x="643" y="166" font-size="11.5" font-weight="700" fill="#7dd3fc" text-anchor="middle">03</text>
+    <text x="672" y="168" font-size="18" font-weight="700" fill="#f1f5f9">Process &amp; persist</text>
+    <text x="626" y="202" font-size="13" fill="#a9bbd0">Worker claims jobs, upserts runs,</text>
+    <text x="626" y="224" font-size="13" fill="#a9bbd0">recomputes traces and threads,</text>
+    <text x="626" y="246" font-size="13" fill="#a9bbd0">stores feedback, handles timeouts</text>
+    <text x="626" y="268" font-size="13" fill="#a9bbd0">and retention maintenance.</text>
+    <rect x="626" y="284" width="118" height="22" rx="11" fill="#0c2338" stroke="#38bdf8" stroke-opacity="0.4"/>
+    <text x="685" y="299" font-size="10.5" font-weight="600" fill="#bae6fd" text-anchor="middle">PostgreSQL</text>
+    <text x="752" y="299" font-size="10.5" fill="#6f86a2">durable queue</text>
+  </g>
+
+  <!-- Card 04 -->
+  <g filter="url(#wshadow)">
+    <rect x="884" y="132" width="260" height="186" rx="16" fill="url(#wcard)" stroke="#1e3a5f" stroke-width="1.3"/>
+    <rect x="884" y="132" width="260" height="4" rx="2" fill="#818cf8"/>
+  </g>
+  <g font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif">
+    <rect x="902" y="150" width="34" height="24" rx="7" fill="#171c3d" stroke="#818cf8" stroke-opacity="0.45"/>
+    <text x="919" y="166" font-size="11.5" font-weight="700" fill="#c7d2fe" text-anchor="middle">04</text>
+    <text x="948" y="168" font-size="18" font-weight="700" fill="#f1f5f9">Explore &amp; act</text>
+    <text x="902" y="202" font-size="13" fill="#a9bbd0">Web console reads the API:</text>
+    <text x="902" y="224" font-size="13" fill="#a9bbd0">run tree, inputs &amp; outputs, error,</text>
+    <text x="902" y="246" font-size="13" fill="#a9bbd0">events, tokens, cost estimate,</text>
+    <text x="902" y="268" font-size="13" fill="#a9bbd0">dashboard, threads and feedback.</text>
+    <rect x="902" y="284" width="86" height="22" rx="11" fill="#171c3d" stroke="#818cf8" stroke-opacity="0.42"/>
+    <text x="945" y="299" font-size="10.5" font-weight="600" fill="#c7d2fe" text-anchor="middle">Trace tree</text>
+    <rect x="996" y="284" width="88" height="22" rx="11" fill="#171c3d" stroke="#818cf8" stroke-opacity="0.42"/>
+    <text x="1040" y="299" font-size="10.5" font-weight="600" fill="#c7d2fe" text-anchor="middle">Analytics</text>
+  </g>
+
+  <!-- Result band -->
+  <g filter="url(#wchip)">
+    <rect x="56" y="350" width="1088" height="72" rx="14" fill="#0b1729" fill-opacity="0.9" stroke="#1e3a5f"/>
+  </g>
+  <g font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif">
+    <text x="76" y="378" font-size="10.5" font-weight="700" fill="#7f93ad" letter-spacing="1.4">WHAT YOU GET IN THE CONSOLE</text>
+    <g font-size="12" font-weight="600">
+      <rect x="76" y="389" width="90" height="22" rx="11" fill="#0d2a27" stroke="#10b981" stroke-opacity="0.35"/>
+      <text x="121" y="404" fill="#a7f3d0" text-anchor="middle">Run tree</text>
+      <rect x="174" y="389" width="112" height="22" rx="11" fill="#0d2a27" stroke="#10b981" stroke-opacity="0.35"/>
+      <text x="230" y="404" fill="#a7f3d0" text-anchor="middle">Inputs &amp; outputs</text>
+      <rect x="294" y="389" width="72" height="22" rx="11" fill="#221420" stroke="#fb7185" stroke-opacity="0.35"/>
+      <text x="330" y="404" fill="#fecdd3" text-anchor="middle">Errors</text>
+      <rect x="374" y="389" width="68" height="22" rx="11" fill="#0c2338" stroke="#38bdf8" stroke-opacity="0.35"/>
+      <text x="408" y="404" fill="#bae6fd" text-anchor="middle">Events</text>
+      <rect x="450" y="389" width="112" height="22" rx="11" fill="#0c2338" stroke="#38bdf8" stroke-opacity="0.35"/>
+      <text x="506" y="404" fill="#bae6fd" text-anchor="middle">Tokens &amp; cost</text>
+      <rect x="570" y="389" width="88" height="22" rx="11" fill="#171c3d" stroke="#818cf8" stroke-opacity="0.35"/>
+      <text x="614" y="404" fill="#c7d2fe" text-anchor="middle">Feedback</text>
+      <rect x="666" y="389" width="94" height="22" rx="11" fill="#171c3d" stroke="#818cf8" stroke-opacity="0.35"/>
+      <text x="713" y="404" fill="#c7d2fe" text-anchor="middle">Dashboard</text>
+      <rect x="768" y="389" width="68" height="22" rx="11" fill="#1d2338" stroke="#94a3b8" stroke-opacity="0.4"/>
+      <text x="802" y="404" fill="#cbd5e1" text-anchor="middle">Threads</text>
+    </g>
+    <text x="1124" y="404" font-size="11.5" fill="#7f93ad" text-anchor="end">Docker Compose: web · api · worker · postgres</text>
+    <text x="56" y="456" font-size="11.5" fill="#6f86a2">Diagram, not a screenshot. The Web tier proxies <tspan font-family="'Cascadia Code', Consolas, monospace" fill="#9fb3c8">/api/</tspan> to the API; OTLP/HTTP is accepted at <tspan font-family="'Cascadia Code', Consolas, monospace" fill="#9fb3c8">/api/v1/otlp/v1/traces</tspan>. No Redis, Kafka or ClickHouse is required.</text>
+  </g>
+</svg>
+

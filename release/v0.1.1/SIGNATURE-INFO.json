@@ -1,0 +1,163 @@
+{
+  "cosign": {
+    "git_commit": "b885999ed48e497e2d8992e9bb89a3b69eedf687",
+    "platform": "linux/amd64",
+    "version": "v3.1.7"
+  },
+  "cosign_verify_results": [
+    {
+      "blob": "release/v0.1.1/release-manifest.json",
+      "bundle": "release/v0.1.1/release-manifest.json.sigstore.json",
+      "cosign_returncode": 0,
+      "cosign_verified": true,
+      "label": "release-manifest",
+      "stdout": "WARNING: Skipping tlog verification is an insecure practice that lacks transparency and auditability verification for the blob.\nVerified OK"
+    },
+    {
+      "blob": "release/v0.1.1/descriptors/api.descriptor.json",
+      "bundle": "release/v0.1.1/descriptors/api.descriptor.json.sigstore.json",
+      "cosign_returncode": 0,
+      "cosign_verified": true,
+      "label": "image-descriptor:api",
+      "stdout": "WARNING: Skipping tlog verification is an insecure practice that lacks transparency and auditability verification for the blob.\nVerified OK"
+    },
+    {
+      "blob": "release/v0.1.1/descriptors/postgres.descriptor.json",
+      "bundle": "release/v0.1.1/descriptors/postgres.descriptor.json.sigstore.json",
+      "cosign_returncode": 0,
+      "cosign_verified": true,
+      "label": "image-descriptor:postgres",
+      "stdout": "WARNING: Skipping tlog verification is an insecure practice that lacks transparency and auditability verification for the blob.\nVerified OK"
+    },
+    {
+      "blob": "release/v0.1.1/descriptors/web.descriptor.json",
+      "bundle": "release/v0.1.1/descriptors/web.descriptor.json.sigstore.json",
+      "cosign_returncode": 0,
+      "cosign_verified": true,
+      "label": "image-descriptor:web",
+      "stdout": "WARNING: Skipping tlog verification is an insecure practice that lacks transparency and auditability verification for the blob.\nVerified OK"
+    }
+  ],
+  "note": "All signatures are detached Sigstore bundles produced offline with a local ECDSA P-256 key. No transparency-log entry, trusted timestamp, OIDC identity or OCI registry attachment exists. Provenance fields in the manifest are signer-asserted build metadata, not an attested provenance statement.",
+  "offline_guarantees": {
+    "oidc_keyless": false,
+    "registry_attached": false,
+    "rekor_transparency_log": false,
+    "rfc3161_timestamp": false
+  },
+  "private_key": {
+    "key_file_sha256_not_recorded": true,
+    "note": "The release private key is stored outside the repository in an ACL-protected local directory; it is never copied into the public bundle, Git, CI or reports. Only the public key is published."
+  },
+  "product": "OpenSmith",
+  "public_key": {
+    "copied_to": "release/v0.1.1/release-public-key.pem",
+    "fingerprint": "SHA256:86:35:DD:BC:77:88:B6:E1:0B:06:9D:2F:C4:D2:39:2C:84:6D:F5:44:A5:17:A1:38:B9:D7:AC:CA:E8:09:BA:FA",
+    "pem_sha256": "bfa7a2477cc3e25a9d95ead5774d827758e1db1a6d00ff15cdf2061fd7bbbae2",
+    "spki_sha256": "8635ddbc7788b6e10b069d2fc4d2392c846df544a517a138b9d7accae809bafa"
+  },
+  "release": "0.1.1",
+  "schema": "opensmith-signature-record/1",
+  "scheme": "detached-sigstore-cosign-blob",
+  "signatures": {
+    "image_descriptors": {
+      "api": {
+        "blob": "release/v0.1.1/descriptors/api.descriptor.json",
+        "blob_bytes": 2303,
+        "blob_sha256": "8dac442fc18e76e02f1f183fd5358b6b93745954381521bc8a33cd0200e1b367",
+        "bundle": "release/v0.1.1/descriptors/api.descriptor.json.sigstore.json",
+        "bundle_bytes": 383,
+        "bundle_media_type": "application/vnd.dev.sigstore.bundle.v0.3+json",
+        "bundle_sha256": "93b5bf9a9255d863a6c8c97b47ba2e5102365bc76ecc9703020d628324e7fe5f",
+        "docker_image_id": "sha256:8a82a212af4a64e4918df2b42687503e0801283e59fe92e1f42943250acf566f",
+        "image_tag": "opensmith-api:0.1.1-public",
+        "message_digest": "jaxEL8GOduAvHxg/1TWLa5N0WVQ4FSG8ijPNAgDhs2c=",
+        "public_key_hint": "hjXdvHeItuELBp0vxNI5LIRt9USlF6E4udesyugJuvo=",
+        "rfc3161_timestamps": 0,
+        "role": "api",
+        "sig": "release/v0.1.1/descriptors/api.descriptor.json.sig",
+        "sig_base64_bytes": 96,
+        "sig_sha256": "fbad6e15891fe9993b0368aaa75a307a7aba986f0c18bb02ac0b71bd032c7d43",
+        "tlog_entries": 0,
+        "verification_material": [
+          "publicKey"
+        ]
+      },
+      "postgres": {
+        "blob": "release/v0.1.1/descriptors/postgres.descriptor.json",
+        "blob_bytes": 2369,
+        "blob_sha256": "f592e14f18ba5675eeded9b53e6f5c2128247c4fdf6e4664f8124c7b02eab99e",
+        "bundle": "release/v0.1.1/descriptors/postgres.descriptor.json.sigstore.json",
+        "bundle_bytes": 383,
+        "bundle_media_type": "application/vnd.dev.sigstore.bundle.v0.3+json",
+        "bundle_sha256": "55b8c0e0b631ad540db441c3134126f00527546adcd499e9eb036339c7004e53",
+        "docker_image_id": "sha256:5dfdbbfc6429ee465774104088570f285524c2d096c2de367f94f2bf6f553a74",
+        "image_tag": "opensmith-postgres:0.1.1-public",
+        "message_digest": "9ZLhTxi6VnXu3tm1Pm9cISgkfE/fbkZk+BJMewLquZ4=",
+        "public_key_hint": "hjXdvHeItuELBp0vxNI5LIRt9USlF6E4udesyugJuvo=",
+        "rfc3161_timestamps": 0,
+        "role": "postgres",
+        "sig": "release/v0.1.1/descriptors/postgres.descriptor.json.sig",
+        "sig_base64_bytes": 96,
+        "sig_sha256": "f78d7decdfd096181e036a35f518b479d5b0766551c2d24d9cd8f8ca2f2a000f",
+        "tlog_entries": 0,
+        "verification_material": [
+          "publicKey"
+        ]
+      },
+      "web": {
+        "blob": "release/v0.1.1/descriptors/web.descriptor.json",
+        "blob_bytes": 2285,
+        "blob_sha256": "f6f7e1c3d5b379c9f06cbe2aac72cc691ead1660ce52d5b44d7d86697482ba45",
+        "bundle": "release/v0.1.1/descriptors/web.descriptor.json.sigstore.json",
+        "bundle_bytes": 383,
+        "bundle_media_type": "application/vnd.dev.sigstore.bundle.v0.3+json",
+        "bundle_sha256": "5206f045d3e4bced188cdb911c24a4b0c349a11f01458cac3ae04756142a3891",
+        "docker_image_id": "sha256:5ab49f7b4b7ce98a59c9710ef2d78e03d649faecb5a40f879ad7fb726cfeecc4",
+        "image_tag": "opensmith-web:0.1.1-public",
+        "message_digest": "9vfhw9WzecnwbL4qrHLMaR6tFmDOUtW0TX2GaXSCukU=",
+        "public_key_hint": "hjXdvHeItuELBp0vxNI5LIRt9USlF6E4udesyugJuvo=",
+        "rfc3161_timestamps": 0,
+        "role": "web",
+        "sig": "release/v0.1.1/descriptors/web.descriptor.json.sig",
+        "sig_base64_bytes": 96,
+        "sig_sha256": "5d4cd6a57cae260134d71ac57e8ff0bf898cd1667b32999d0d1f3531e40b23ec",
+        "tlog_entries": 0,
+        "verification_material": [
+          "publicKey"
+        ]
+      }
+    },
+    "release_manifest": {
+      "blob": "release/v0.1.1/release-manifest.json",
+      "blob_bytes": 30886,
+      "blob_sha256": "bff275e84fc984a2efd3f906ff6c0fa6e5cabbd5013942c00943358a5b7731e6",
+      "bundle": "release/v0.1.1/release-manifest.json.sigstore.json",
+      "bundle_bytes": 383,
+      "bundle_media_type": "application/vnd.dev.sigstore.bundle.v0.3+json",
+      "bundle_sha256": "dd079129a315b593fd0c84c706a1cddee35578fe3c1260282f8eda7175e06170",
+      "message_digest": "v/J16E/JhKLv0/kG/2wPpuXKu9UBOULACUM1ilt3MeY=",
+      "public_key_hint": "hjXdvHeItuELBp0vxNI5LIRt9USlF6E4udesyugJuvo=",
+      "rfc3161_timestamps": 0,
+      "sig": "release/v0.1.1/release-manifest.json.sig",
+      "sig_base64_bytes": 96,
+      "sig_sha256": "b273e8ddedf40f8a6f3ab695e27f27cc9803ffcdca1897610b9b9488564607c8",
+      "tlog_entries": 0,
+      "verification_material": [
+        "publicKey"
+      ]
+    }
+  },
+  "signed_at": "2026-12-24T22:58:00+08:00",
+  "signing_config": {
+    "content": {
+      "mediaType": "application/vnd.dev.sigstore.signingconfig.v0.2+json",
+      "rekorTlogConfig": {},
+      "tsaConfig": {}
+    },
+    "path": "deploy/release-keys/signing-config-no-tlog.json",
+    "sha256": "aba555091eb343cfd58968fd493ab34a6c8d1cb7d62ef05332c541d8cc149cfd"
+  },
+  "signing_mode": "local-key-offline",
+  "verification_command_template": "cosign verify-blob --key release-public-key.pem --rekor-threshold=0 --bundle <blob>.sigstore.json <blob>"
+}

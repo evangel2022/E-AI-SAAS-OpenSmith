@@ -1,0 +1,125 @@
+"""Build reports/public-release-hardening/EVIDENCE_MANIFEST.sha256.
+
+Covers all non-ignored working-tree files (source, docs, reports, tests, public
+keys) plus an explicit allow-list of safe Public Release Hardening evidence.
+Excludes secrets, private keys, raw backups, image tars, browser traces, and
+credential-bearing snapshots.
+"""
+from __future__ import annotations
+
+import hashlib
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "reports" / "public-release-hardening" / "EVIDENCE_MANIFEST.sha256"
+BASE = "artifacts/public-release-hardening"
+
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def add_glob(files: set[str], pattern: str, *, exclude: tuple[str, ...] = ()) -> None:
+    for p in ROOT.glob(pattern):
+        if not p.is_file():
+            continue
+        rel = p.relative_to(ROOT).as_posix()
+        if any(x in rel for x in exclude):
+            continue
+        files.add(rel)
+
+
+def main() -> int:
+    files: set[str] = set()
+    proc = subprocess.run(
+        ["git", "ls-files", "--others", "--exclude-standard", "-z"],
+        cwd=ROOT, capture_output=True, check=True,
+    )
+    for raw in proc.stdout.split(b"\0"):
+        if not raw:
+            continue
+        rel = raw.decode("utf-8", errors="replace")
+        if rel == "reports/public-release-hardening/EVIDENCE_MANIFEST.sha256":
+            continue
+        if any(bad in rel for bad in ("admin-creds", "backup-key", "secret-scan")):
+            continue
+        p = ROOT / rel
+        if p.is_file():
+            files.add(rel)
+
+    # Top-level logs / metadata (no secrets expected; excludes pre-switch backup).
+    add_glob(files, f"{BASE}/*.log")
+    add_glob(files, f"{BASE}/*.json")
+    add_glob(files, f"{BASE}/*.txt")
+    # Image scans (JSON only; huge DB excluded).
+    add_glob(files, f"{BASE}/image-scan/*.json")
+    add_glob(files, f"{BASE}/image-scan/*.txt")
+    add_glob(files, f"{BASE}/image-scan/*.stderr.txt")
+    # Final local-model evidence.
+    add_glob(files, f"{BASE}/local-model-final/*")
+    # Final browser screenshots.
+    add_glob(files, f"{BASE}/browser/screenshots-final/*.png")
+    # Signing: release manifests/signatures/SBOMs/logs; no tools, images, private keys.
+    add_glob(files, f"{BASE}/signing/release/**", exclude=("private", ".key", ".pem"))
+    add_glob(files, f"{BASE}/signing/sbom/**")
+    add_glob(files, f"{BASE}/signing/logs/**")
+    add_glob(files, f"{BASE}/signing/negative-tests/**")
+    add_glob(files, f"{BASE}/signing/*.txt")
+    # Backup/DR: summaries/logs only; no backups, no keys, no private passphrases.
+    for name in ("drill-results.json", "final-image-status.json", "secret-scan.json",
+                 "offsite-manifest.json", "sha256sums.txt", "run-console.log", "README.md"):
+        p = ROOT / BASE / "backup-dr" / name
+        if p.is_file():
+            files.add(p.relative_to(ROOT).as_posix())
+    add_glob(files, f"{BASE}/backup-dr/logs/*.log", exclude=("key", "passphrase", "secret", "backup"))
+    # HTTPS evidence: JSON/logs only; no certs/keys/caddy data.
+    add_glob(files, f"{BASE}/https/**/*.json", exclude=("caddy/data", "caddy/config", "cert", "private"))
+    add_glob(files, f"{BASE}/https/**/*.log", exclude=("caddy/data", "caddy/config", "cert", "private"))
+    add_glob(files, f"{BASE}/https/**/*.txt", exclude=("caddy/data", "caddy/config", "cert", "private"))
+    add_glob(files, f"{BASE}/https/**/*.md", exclude=("caddy/data", "caddy/config", "cert", "private"))
+    # GitHub Actions evidence.
+    add_glob(files, f"{BASE}/github-actions/**")
+    # Pentest final evidence only (sanitized; no state/credentials).
+    add_glob(files, f"{BASE}/pentest/TARGET.json")
+    add_glob(files, f"{BASE}/pentest/SHA256SUMS.txt")
+    add_glob(files, f"{BASE}/pentest/final/**", exclude=(".state", "state.json", "admin-creds", "secret"))
+    add_glob(files, f"{BASE}/pentest/isolated-final/**", exclude=(".state", "state.json", "admin-creds", "secret"))
+    # Brand evidence (API responses/queries; no secrets).
+    add_glob(files, f"{BASE}/brand/**")
+
+    # Hard safety gate.
+    forbidden = ("admin-creds", "/.env", "backup-key", "key-info", "/backups/", ".osmbackup",
+                 "test-results", "html-report", "browser/traces", ".tmp/", "/.git/",
+                 "supply-chain/images", "qa-final", "pre-switch-backup", "trivy-db-used.db",
+                 "signing/images", "signing/tools", "deb-root", ".state/", "private-key",
+                 "private_key", "release-keys/private", "caddy/data", "caddy/config")
+    files = {f for f in files if not any(x in f for x in forbidden)}
+
+    existing = sorted(f for f in files if (ROOT / f).is_file())
+    lines = [
+        "# OpenSmith v0.1.1 Public Release Hardening (OPENS-2026-012) — EVIDENCE_MANIFEST",
+        "# Generated by scripts/release/build_prh_manifest.py at finalization.",
+        "# Format: sha256<two spaces>relative/path (verify from repository root).",
+        "# Covers non-ignored source/docs/reports/tests/public keys + safe PRH evidence.",
+        "# EXCLUDED: secrets/admin creds, .env, private keys, raw backups, image tars,",
+        "# browser traces, qa-final, .tmp, venvs/node_modules, trivy DB binary.",
+        f"# entries: {len(existing)}",
+        "",
+    ]
+    for rel in existing:
+        lines.append(f"{sha256(ROOT / rel)}  {rel}")
+    OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    total = sum((ROOT / f).stat().st_size for f in existing)
+    print(f"wrote {OUT} entries={len(existing)} bytes_hashed={total/1024/1024:.1f} MiB")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

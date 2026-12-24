@@ -1,0 +1,55 @@
+# TEST-ONLY local-validation overlay for deploy/https — NOT a deployment.
+#
+# Merged AFTER deploy/https/docker-compose.https.yml so the SAME production
+# Caddyfile + compose override are exercised against an isolated Compose stack
+# on loopback with Caddy's internal CA (site address "localhost"):
+#
+#   docker compose -f docker-compose.yml \
+#                  -f deploy/https/docker-compose.https.yml \
+#                  -f tests/public-release/https/docker-compose.local.yml ...
+#
+# Differences from production, all test-only:
+#   * OPENSMITH_SITE_ADDRESS=localhost -> Caddy uses its own internal CA, not
+#     ACME and not a public CA. HTTPS is verified against the exported
+#     internal-CA root (artifacts/.../caddy-local-root.crt); this is NOT real
+#     CA/domain validation.
+#   * Caddy listens on standard 80/443 INSIDE the container and the same
+#     standard ports are published on 127.0.0.1 only (loopback), so Caddy's
+#     automatic HTTP->HTTPS redirect (Location: https://localhost/...) works
+#     unchanged, exactly as in production. The local harness forces IPv4 for
+#     "localhost" (Docker Desktop publishes on 127.0.0.1 only); production uses
+#     real DNS A/AAAA records.
+#   * OPENSMITH_ACME_CA points at a deliberately unreachable local URL: for
+#     "localhost" Caddy does not use ACME at all, and this guarantees no
+#     external ACME/CA request can happen during local validation.
+#   * tls-echo is an nginx header-capture upstream (reuses tests/v011/tls/
+#     echo.conf) used only by the X-Real-IP / X-Forwarded-* probe.
+#   * OPENSMITH_CADDY_IMAGE may point at the ECR Public mirror of the official
+#     Caddy image (Docker Hub is blocked on this host):
+#     public.ecr.aws/docker/library/caddy:2.11.9-alpine
+services:
+  caddy:
+    image: ${OPENSMITH_CADDY_IMAGE:-public.ecr.aws/docker/library/caddy:2.11.9-alpine}
+    environment:
+      OPENSMITH_SITE_ADDRESS: localhost
+      OPENSMITH_ACME_EMAIL: local-test@example.invalid
+      OPENSMITH_ACME_CA: http://127.0.0.1:9/directory
+      OPENSMITH_HTTP_PORT: "80"
+      OPENSMITH_HTTPS_PORT: "443"
+      OPENSMITH_PUBLIC_HTTPS_PORT: "443"
+      OPENSMITH_API_UPSTREAM: ${OPENSMITH_HTTPS_TEST_API_UPSTREAM:-api:8000}
+      OPENSMITH_WEB_UPSTREAM: web:80
+    ports: !override
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:443:443"
+    volumes:
+      - ./deploy/https/Caddyfile:/etc/caddy/Caddyfile:ro
+      - opensmith_caddy_data:/data
+      - opensmith_caddy_config:/config
+  tls-echo:
+    image: nginx:1.29-alpine
+    restart: "no"
+    volumes:
+      - ./tests/v011/tls/echo.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - opensmith

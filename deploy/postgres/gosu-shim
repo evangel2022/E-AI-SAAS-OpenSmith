@@ -1,0 +1,13 @@
+#!/bin/sh
+# gosu-compatible shim for OpenSmith PostgreSQL image.
+# The upstream postgres:16-alpine image ships /usr/local/bin/gosu built with
+# Go 1.24.6 (Trivy CVE-2025-68121 etc.).  The image already includes Alpine's
+# su-exec; the official entrypoint only invokes `gosu postgres <cmd...>`.
+# Replace gosu with this wrapper so no vulnerable Go stdlib binary ships.
+# su-exec sets uid/gid/groups and execs the command, like gosu (no flags used).
+if [ "$#" -lt 2 ]; then
+  echo "usage: gosu <user> <command> [args...]" >&2
+  exit 1
+fi
+user="$1"; shift
+exec /usr/local/bin/su-exec "$user" "$@"
